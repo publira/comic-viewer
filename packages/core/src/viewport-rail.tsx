@@ -63,6 +63,10 @@ const CLAIM_ORDER = [1, 0, 2] as const;
  * and every set prefers the key of the set that was on screen: that is the
  * instance the reader could have changed. A set whose slot pages no set held
  * takes a key of their own.
+ *
+ * A key goes to one set, so when a regrouping splits a spread of two slot
+ * pages, only one of them can keep its fiber: the one that stays on screen
+ * does, and the one that leaves the screen is mounted anew.
  */
 const getPageSetKeys = (
   previous: readonly PageSetKey[],

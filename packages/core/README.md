@@ -382,7 +382,7 @@ Each of them renders one element carrying `pcv-page` and `pcv-page-slot`, with `
 
 Links, buttons, form controls, and other interactive elements inside them keep their own clicks and touches: the viewport leaves a gesture that starts on a control alone instead of reading it as an edge click or a swipe.
 
-What they hold keeps its state for as long as the page stays in the page rail, which holds the spread on screen and the spread on each side of it. A dialog opened from an extra page stays open, and a draft typed into one stays, through a switch between single-page and double-page mode and through a turn away from the page and back. An extra page the reader turns more than one spread away from leaves the rail, and is mounted anew when the reader comes back to it.
+What they hold keeps its state for as long as the page stays in the page rail, which holds the spread on screen and the spread on each side of it. A dialog opened from an extra page stays open, and a draft typed into one stays, through a switch between single-page and double-page mode and through a turn away from the page and back. The one exception is a spread that pairs two extra pages: when it splits, as it does when the viewer goes to single pages, the page that stays on screen keeps its state and the other is mounted anew. An extra page the reader turns more than one spread away from leaves the rail, and is mounted anew when the reader comes back to it.
 
 ## Responsive page images
 

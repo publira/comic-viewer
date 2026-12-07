@@ -702,4 +702,31 @@ describe("viewer slot pages", () => {
       withinCurrentPageSet().getByText("Afterword pressed 1")
     ).toBeInTheDocument();
   });
+
+  it("keeps the state of the end page that stays on screen when a spread of two end pages splits", () => {
+    renderCountingViewer({
+      documentPages: pages,
+      endPageCount: 2,
+      initialIndex: 4,
+      initialViewMode: "double",
+    });
+
+    act(() => {
+      MockResizeObserver.trigger(1024);
+    });
+
+    for (const button of withinCurrentPageSet().getAllByRole("button")) {
+      fireEvent.click(button);
+    }
+
+    // A single page keeps the first end page on screen and moves the other to
+    // the next set of the rail.
+    act(() => {
+      MockResizeObserver.trigger(600);
+    });
+    expect(
+      withinCurrentPageSet().getByText("Next chapter pressed 1")
+    ).toBeInTheDocument();
+    expect(screen.getByText("Afterword pressed 0")).toBeInTheDocument();
+  });
 });
