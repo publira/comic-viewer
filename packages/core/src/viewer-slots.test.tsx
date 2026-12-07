@@ -729,4 +729,30 @@ describe("viewer slot pages", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Afterword pressed 0")).toBeInTheDocument();
   });
+
+  it("keeps the state of the end page that was on screen when two end pages come together into a spread", () => {
+    renderCountingViewer({
+      documentPages: pages,
+      endPageCount: 2,
+      initialIndex: 4,
+      initialViewMode: "single",
+    });
+
+    fireEvent.click(withinCurrentPageSet().getByRole("button"));
+    pressViewportKey("ArrowLeft");
+    fireEvent.click(withinCurrentPageSet().getByRole("button"));
+    pressViewportKey("ArrowRight");
+    expect(screen.getByTestId("current-index")).toHaveTextContent("4");
+
+    // Double pages bring both end pages into the spread on screen.
+    act(() => {
+      MockResizeObserver.trigger(1024);
+    });
+    expect(
+      withinCurrentPageSet().getByText("Next chapter pressed 1")
+    ).toBeInTheDocument();
+    expect(
+      withinCurrentPageSet().getByText("Afterword pressed 0")
+    ).toBeInTheDocument();
+  });
 });

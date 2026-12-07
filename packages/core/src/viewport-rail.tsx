@@ -65,8 +65,9 @@ const CLAIM_ORDER = [1, 0, 2] as const;
  * takes a key of their own.
  *
  * A key goes to one set, so when a regrouping splits a spread of two slot
- * pages, only one of them can keep its fiber: the one that stays on screen
- * does, and the one that leaves the screen is mounted anew.
+ * pages or brings two slot pages together into one, only one of them can keep
+ * its fiber. On a split, the one that stays on screen does. On a merge, the one
+ * that was on screen does. The other is mounted anew.
  */
 const getPageSetKeys = (
   previous: readonly PageSetKey[],
