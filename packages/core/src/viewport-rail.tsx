@@ -37,6 +37,41 @@ const getRailSlotName = (slot: number): "previous" | "current" | "next" => {
   return slot === 1 ? "current" : "next";
 };
 
+/**
+ * The React key of each page set of the rail, in the order of `pageIndices`.
+ *
+ * A set is keyed by its place in the rail, except a set holding a slot page,
+ * which is keyed by that page. The rail regroups its pages whenever the view
+ * mode changes or a page turns, and a page moved into another set is a page
+ * React mounts anew: a slot page holds whatever its author put on it, such as
+ * a form or an open dialog, so it would lose that state with the move. Keyed
+ * by the slot page, the set it is in keeps its fiber wherever in the rail it
+ * goes. The set on screen claims its slot page first, because a slot page can
+ * be in two sets at once, and the reader only reaches the one on screen.
+ */
+const getPageSetKeys = (
+  pageIndices: readonly (readonly number[])[],
+  isSlotPage: (index: number) => boolean
+): string[] => {
+  const claimed = new Set<number>();
+  const keys = pageIndices.map((_, slot) => `rail-${slot}`);
+
+  for (const slot of [1, 0, 2]) {
+    const slotPageIndices = (pageIndices[slot] ?? []).filter(
+      (index) => isSlotPage(index) && !claimed.has(index)
+    );
+
+    if (slotPageIndices.length > 0) {
+      // A spread of two slot pages keeps the one earlier in reading order.
+      const slotPageIndex = Math.min(...slotPageIndices);
+      claimed.add(slotPageIndex);
+      keys[slot] = `slot-page-${slotPageIndex}`;
+    }
+  }
+
+  return keys;
+};
+
 /** A page without metadata reads as failed once its resolver rejected. */
 const getPendingPageStatus = (status: PageResolveStatus): "pending" | "error" =>
   status === "error" ? "error" : "pending";
@@ -110,6 +145,16 @@ export const ViewportRail = <TPage extends ViewerPage>({
   const getLayout = (index: number): "spread" | undefined =>
     isSpreadPage(index, pages) ? "spread" : undefined;
 
+  const pageIndicesBySlot = railSpreadIndices.map((spreadIndex) =>
+    spreadIndex === undefined ? [] : getPageIndices(spreadIndex)
+  );
+
+  const pageSetKeys = getPageSetKeys(
+    pageIndicesBySlot,
+    (index) =>
+      getSlotPage(index, pageCount, { endPages, startPages }) !== undefined
+  );
+
   const pageSets = railSpreadIndices.map((spreadIndex, slot) => {
     const currentPageSetStyle: CustomPropertyStyle = {
       ...pageSetTemplate?.props.style,
@@ -121,8 +166,7 @@ export const ViewportRail = <TPage extends ViewerPage>({
     const pageSetStyle =
       slot === 1 ? currentPageSetStyle : pageSetTemplate?.props.style;
 
-    const pageIndices =
-      spreadIndex === undefined ? [] : getPageIndices(spreadIndex);
+    const pageIndices = pageIndicesBySlot[slot] ?? [];
 
     const pageSetProps = {
       "aria-hidden": slot !== 1 || undefined,
@@ -227,7 +271,7 @@ export const ViewportRail = <TPage extends ViewerPage>({
 
     if (pageSetTemplate === undefined) {
       return (
-        <ViewportPageSet key={slot} {...pageSetProps}>
+        <ViewportPageSet key={pageSetKeys[slot]} {...pageSetProps}>
           {pageInstances}
         </ViewportPageSet>
       );
@@ -236,7 +280,7 @@ export const ViewportRail = <TPage extends ViewerPage>({
     // oxlint-disable-next-line react/no-clone-element -- The page set is a public layout template instantiated for each rail slot.
     return cloneElement(
       pageSetTemplate,
-      { ...pageSetProps, key: slot },
+      { ...pageSetProps, key: pageSetKeys[slot] },
       pageInstances
     );
   });

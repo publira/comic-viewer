@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ComicViewer } from "./comic-viewer";
@@ -76,6 +77,47 @@ const getCurrentPageSet = (container: HTMLElement) => {
 
   return pageSet;
 };
+
+/** A control that remembers how often it was pressed, for as long as it is mounted. */
+const PressCounter = () => {
+  const [count, setCount] = useState(0);
+
+  return (
+    <button
+      onClick={() => {
+        setCount((previous) => previous + 1);
+      }}
+      type="button"
+    >
+      {`Pressed ${count}`}
+    </button>
+  );
+};
+
+/** A viewer whose end page holds a {@link PressCounter}. */
+const renderCountingViewer = ({
+  documentPages,
+  initialIndex,
+  initialViewMode,
+}: {
+  documentPages: readonly TestPage[];
+  initialIndex: number;
+  initialViewMode: "single" | "double";
+}) =>
+  render(
+    <ViewerProvider
+      initialIndex={initialIndex}
+      initialViewMode={initialViewMode}
+      pages={documentPages}
+      spreadStartIndex={0}
+    >
+      <Viewport<TestPage> renderPage={renderPage} />
+      <EndPage>
+        <PressCounter />
+      </EndPage>
+      <CurrentIndexIndicator />
+    </ViewerProvider>
+  );
 
 describe("viewer slot pages", () => {
   beforeEach(() => {
@@ -587,5 +629,51 @@ describe("viewer slot pages", () => {
 
     expect(screen.getByTestId("current-index")).toHaveTextContent("-2");
     expect(screen.getByRole("status")).toHaveTextContent("Start page 1 of 2");
+  });
+
+  it("keeps an end page's state through a switch to single pages and back", () => {
+    renderCountingViewer({
+      documentPages: pages.slice(0, 3),
+      initialIndex: 2,
+      initialViewMode: "double",
+    });
+
+    act(() => {
+      MockResizeObserver.trigger(1024);
+    });
+    // The last page and the end page share the spread on screen.
+    fireEvent.click(withinCurrentPageSet().getByRole("button"));
+
+    // A single page leaves the end page in the next set of the rail.
+    act(() => {
+      MockResizeObserver.trigger(600);
+    });
+    expect(withinCurrentPageSet().queryByRole("button")).toBeNull();
+    expect(screen.getByText("Pressed 1")).toBeInTheDocument();
+
+    act(() => {
+      MockResizeObserver.trigger(1024);
+    });
+    expect(withinCurrentPageSet().getByRole("button")).toHaveTextContent(
+      "Pressed 1"
+    );
+  });
+
+  it("keeps an end page's state through a turn back and forward again", () => {
+    renderCountingViewer({
+      documentPages: pages,
+      initialIndex: 4,
+      initialViewMode: "single",
+    });
+
+    fireEvent.click(withinCurrentPageSet().getByRole("button"));
+
+    pressViewportKey("ArrowRight");
+    expect(screen.getByTestId("current-index")).toHaveTextContent("3");
+
+    pressViewportKey("ArrowLeft");
+    expect(withinCurrentPageSet().getByRole("button")).toHaveTextContent(
+      "Pressed 1"
+    );
   });
 });
