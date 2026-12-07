@@ -79,7 +79,7 @@ const getCurrentPageSet = (container: HTMLElement) => {
 };
 
 /** A control that remembers how often it was pressed, for as long as it is mounted. */
-const PressCounter = () => {
+const PressCounter = ({ label }: { label: string }) => {
   const [count, setCount] = useState(0);
 
   return (
@@ -89,18 +89,20 @@ const PressCounter = () => {
       }}
       type="button"
     >
-      {`Pressed ${count}`}
+      {`${label} pressed ${count}`}
     </button>
   );
 };
 
-/** A viewer whose end page holds a {@link PressCounter}. */
+/** A viewer whose end pages each hold a {@link PressCounter}. */
 const renderCountingViewer = ({
   documentPages,
+  endPageCount = 1,
   initialIndex,
   initialViewMode,
 }: {
   documentPages: readonly TestPage[];
+  endPageCount?: number;
   initialIndex: number;
   initialViewMode: "single" | "double";
 }) =>
@@ -112,9 +114,11 @@ const renderCountingViewer = ({
       spreadStartIndex={0}
     >
       <Viewport<TestPage> renderPage={renderPage} />
-      <EndPage>
-        <PressCounter />
-      </EndPage>
+      {endPageLabels.slice(0, endPageCount).map((label) => (
+        <EndPage key={label}>
+          <PressCounter label={label} />
+        </EndPage>
+      ))}
       <CurrentIndexIndicator />
     </ViewerProvider>
   );
@@ -649,13 +653,13 @@ describe("viewer slot pages", () => {
       MockResizeObserver.trigger(600);
     });
     expect(withinCurrentPageSet().queryByRole("button")).toBeNull();
-    expect(screen.getByText("Pressed 1")).toBeInTheDocument();
+    expect(screen.getByText("Next chapter pressed 1")).toBeInTheDocument();
 
     act(() => {
       MockResizeObserver.trigger(1024);
     });
     expect(withinCurrentPageSet().getByRole("button")).toHaveTextContent(
-      "Pressed 1"
+      "Next chapter pressed 1"
     );
   });
 
@@ -673,7 +677,29 @@ describe("viewer slot pages", () => {
 
     pressViewportKey("ArrowLeft");
     expect(withinCurrentPageSet().getByRole("button")).toHaveTextContent(
-      "Pressed 1"
+      "Next chapter pressed 1"
     );
+  });
+
+  it("keeps the state of an end page on screen through a turn back onto the spread it shares with another", () => {
+    renderCountingViewer({
+      documentPages: pages,
+      endPageCount: 2,
+      initialIndex: 5,
+      initialViewMode: "double",
+    });
+
+    act(() => {
+      MockResizeObserver.trigger(1024);
+    });
+    // The last end page stands alone on screen, and the spread before it
+    // pairs both end pages.
+    fireEvent.click(withinCurrentPageSet().getByRole("button"));
+
+    pressViewportKey("ArrowRight");
+    expect(screen.getByTestId("current-index")).toHaveTextContent("4");
+    expect(
+      withinCurrentPageSet().getByText("Afterword pressed 1")
+    ).toBeInTheDocument();
   });
 });

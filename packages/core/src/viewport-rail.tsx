@@ -1,4 +1,4 @@
-import { cloneElement, Fragment } from "react";
+import { cloneElement, Fragment, useState } from "react";
 import type {
   ReactElement,
   ReactNode,
@@ -37,40 +37,86 @@ const getRailSlotName = (slot: number): "previous" | "current" | "next" => {
   return slot === 1 ? "current" : "next";
 };
 
+/** The React key a page set of the rail is rendered under, and its slot pages. */
+interface PageSetKey {
+  key: string;
+  slotPageIndices: readonly number[];
+}
+
+/** The rail's sets, the one on screen first, as the slot pages are claimed. */
+const CLAIM_ORDER = [1, 0, 2] as const;
+
 /**
  * The React key of each page set of the rail, in the order of `pageIndices`.
  *
- * A set is keyed by its place in the rail, except a set holding a slot page,
- * which is keyed by that page. The rail regroups its pages whenever the view
- * mode changes or a page turns, and a page moved into another set is a page
- * React mounts anew: a slot page holds whatever its author put on it, such as
- * a form or an open dialog, so it would lose that state with the move. Keyed
- * by the slot page, the set it is in keeps its fiber wherever in the rail it
- * goes. The set on screen claims its slot page first, because a slot page can
- * be in two sets at once, and the reader only reaches the one on screen.
+ * A set is keyed by its place in the rail, except a set holding a slot page.
+ * The rail regroups its pages whenever the view mode changes or a page turns,
+ * and a page moved into a set under another key is a page React mounts anew:
+ * a slot page holds whatever its author put on it, such as a form or an open
+ * dialog, so it would lose that state with the move. A set holding a slot page
+ * therefore takes over the key of the set that held one of its slot pages in
+ * `previous`, the render before this one, so the page keeps its fiber wherever
+ * in the rail it goes.
+ *
+ * A slot page can be in two sets at once, and two slot pages can share a set,
+ * so a set may find several keys to take over. The set on screen chooses first,
+ * and every set prefers the key of the set that was on screen: that is the
+ * instance the reader could have changed. A set whose slot pages no set held
+ * takes a key of their own.
  */
 const getPageSetKeys = (
+  previous: readonly PageSetKey[],
   pageIndices: readonly (readonly number[])[],
   isSlotPage: (index: number) => boolean
-): string[] => {
-  const claimed = new Set<number>();
-  const keys = pageIndices.map((_, slot) => `rail-${slot}`);
+): PageSetKey[] => {
+  const claimed = new Set<string>();
 
-  for (const slot of [1, 0, 2]) {
-    const slotPageIndices = (pageIndices[slot] ?? []).filter(
-      (index) => isSlotPage(index) && !claimed.has(index)
-    );
+  const keys: PageSetKey[] = pageIndices.map((_, slot) => ({
+    key: `rail-${slot}`,
+    slotPageIndices: [],
+  }));
 
-    if (slotPageIndices.length > 0) {
-      // A spread of two slot pages keeps the one earlier in reading order.
-      const slotPageIndex = Math.min(...slotPageIndices);
-      claimed.add(slotPageIndex);
-      keys[slot] = `slot-page-${slotPageIndex}`;
+  for (const slot of CLAIM_ORDER) {
+    const slotPageIndices = (pageIndices[slot] ?? []).filter(isSlotPage);
+
+    if (slotPageIndices.length === 0) {
+      continue;
+    }
+
+    const held = new Set(slotPageIndices);
+
+    const heldBefore = CLAIM_ORDER.flatMap((previousSlot) => {
+      const set = previous[previousSlot];
+
+      return set?.slotPageIndices.some((index) => held.has(index))
+        ? [set.key]
+        : [];
+    });
+
+    const key = [
+      ...heldBefore,
+      ...slotPageIndices.map((index) => `slot-page-${index}`),
+    ].find((candidate) => !claimed.has(candidate));
+
+    if (key !== undefined) {
+      claimed.add(key);
+      keys[slot] = { key, slotPageIndices };
     }
   }
 
   return keys;
 };
+
+const isSamePageSetKeys = (
+  a: readonly PageSetKey[],
+  b: readonly PageSetKey[]
+): boolean =>
+  a.length === b.length &&
+  a.every(
+    (set, slot) =>
+      set.key === b[slot]?.key &&
+      set.slotPageIndices.join(",") === b[slot]?.slotPageIndices.join(",")
+  );
 
 /** A page without metadata reads as failed once its resolver rejected. */
 const getPendingPageStatus = (status: PageResolveStatus): "pending" | "error" =>
@@ -149,11 +195,24 @@ export const ViewportRail = <TPage extends ViewerPage>({
     spreadIndex === undefined ? [] : getPageIndices(spreadIndex)
   );
 
+  const isSlotPage = (index: number): boolean =>
+    getSlotPage(index, pageCount, { endPages, startPages }) !== undefined;
+
+  // The keys of the previous render are what a regrouped set takes over, so
+  // they are kept from one render to the next.
+  const [previousPageSetKeys, setPreviousPageSetKeys] = useState<
+    readonly PageSetKey[]
+  >(() => getPageSetKeys([], pageIndicesBySlot, isSlotPage));
+
   const pageSetKeys = getPageSetKeys(
+    previousPageSetKeys,
     pageIndicesBySlot,
-    (index) =>
-      getSlotPage(index, pageCount, { endPages, startPages }) !== undefined
+    isSlotPage
   );
+
+  if (!isSamePageSetKeys(pageSetKeys, previousPageSetKeys)) {
+    setPreviousPageSetKeys(pageSetKeys);
+  }
 
   const pageSets = railSpreadIndices.map((spreadIndex, slot) => {
     const currentPageSetStyle: CustomPropertyStyle = {
@@ -271,7 +330,7 @@ export const ViewportRail = <TPage extends ViewerPage>({
 
     if (pageSetTemplate === undefined) {
       return (
-        <ViewportPageSet key={pageSetKeys[slot]} {...pageSetProps}>
+        <ViewportPageSet key={pageSetKeys[slot]?.key} {...pageSetProps}>
           {pageInstances}
         </ViewportPageSet>
       );
@@ -280,7 +339,7 @@ export const ViewportRail = <TPage extends ViewerPage>({
     // oxlint-disable-next-line react/no-clone-element -- The page set is a public layout template instantiated for each rail slot.
     return cloneElement(
       pageSetTemplate,
-      { ...pageSetProps, key: pageSetKeys[slot] },
+      { ...pageSetProps, key: pageSetKeys[slot]?.key },
       pageInstances
     );
   });
