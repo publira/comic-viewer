@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/publira/comic-viewer/compare/v1.0.0...v1.0.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **core:** keep a slot page mounted when the rail regroups the spreads around it ([#626](https://github.com/publira/comic-viewer/issues/626)) ([2ed319b](https://github.com/publira/comic-viewer/commit/2ed319bc39937b2159be837ae1854f804286c210)), closes [#625](https://github.com/publira/comic-viewer/issues/625)
+
 ## [1.0.0](https://github.com/publira/comic-viewer/compare/v0.12.0...v1.0.0) (2026-10-25)
 
 
