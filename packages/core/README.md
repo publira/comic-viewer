@@ -382,6 +382,8 @@ Each of them renders one element carrying `pcv-page` and `pcv-page-slot`, with `
 
 Links, buttons, form controls, and other interactive elements inside them keep their own clicks and touches: the viewport leaves a gesture that starts on a control alone instead of reading it as an edge click or a swipe.
 
+What they hold keeps its state for as long as the page stays in the page rail, which holds the spread on screen and the spread on each side of it. A dialog opened from an extra page stays open, and a draft typed into one stays, through a switch between single-page and double-page mode and through a turn away from the page and back. The one exception is a spread that pairs two extra pages, because only one of the two can keep its state when the rail regroups them. When the spread splits, as it does when the viewer goes to single pages, the page that stays on screen keeps its state. When two extra pages come together into the spread, as they do when the viewer goes to double pages, the page that was on screen keeps its state. The other page is mounted anew in either case. An extra page the reader turns more than one spread away from leaves the rail, and is mounted anew when the reader comes back to it.
+
 ## Responsive page images
 
 A page can offer its image in several renditions through `srcset`, and the viewer fetches the one nearest the size it is about to draw the page at, so a reader on a phone does not download the image a 4K display needs. The value takes the [`srcset` microsyntax of `<img>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img#srcset), with `w` or `x` descriptors, and is parsed the way a browser parses it. A string already generated for an `<img>` element can be passed as it is.
