@@ -100,11 +100,6 @@ interface Decode {
   width: number;
 }
 
-declare global {
-  /** The decodes recordDecodes has seen in the page. */
-  var decodes: Decode[] | undefined;
-}
-
 /** Records the width every image is decoded at, and the width asked for. */
 const recordDecodes = async (page: Page): Promise<() => Promise<Decode[]>> => {
   await page.addInitScript(() => {
@@ -177,3 +172,8 @@ test("decodes a page wider without a new request as it widens", async ({
   expect(renditions).toEqual(["400w"]);
   await expectPageLoaded(firstPage(page));
 });
+
+declare global {
+  /** The decodes recordDecodes has seen in the page. */
+  var decodes: Decode[] | undefined;
+}
