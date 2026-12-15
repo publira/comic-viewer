@@ -22,11 +22,11 @@
   },
   "dependencies": {
     "@publira/comic-viewer": "workspace:*",
-    "@sugar-high/react": "2.5.1",
+    "@sugar-high/react": "2.5.2",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "sugar-high": "2.7.1"
+    "sugar-high": "2.8.0"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
