@@ -222,8 +222,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/core
       '@sugar-high/react':
-        specifier: 2.5.1
-        version: 2.5.1(react@19.3.1)
+        specifier: 2.5.2
+        version: 2.5.2(react@19.3.1)
       next:
         specifier: 16.5.1
         version: 16.5.1(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -234,8 +234,8 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
       sugar-high:
-        specifier: 2.7.1
-        version: 2.7.1
+        specifier: 2.8.0
+        version: 2.8.0
     devDependencies:
       '@types/node':
         specifier: 26.6.12
@@ -256,8 +256,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/core
       '@sugar-high/react':
-        specifier: 2.5.1
-        version: 2.5.1(react@19.3.1)
+        specifier: 2.5.2
+        version: 2.5.2(react@19.3.1)
       lucide-react:
         specifier: 1.89.0
         version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
@@ -271,8 +271,8 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
       sugar-high:
-        specifier: 2.7.1
-        version: 2.7.1
+        specifier: 2.8.0
+        version: 2.8.0
     devDependencies:
       '@tailwindcss/postcss':
         specifier: 4.3.5
@@ -296,8 +296,8 @@ importers:
   apps/website:
     dependencies:
       '@sugar-high/react':
-        specifier: 2.5.1
-        version: 2.5.1(react@19.3.1)
+        specifier: 2.5.2
+        version: 2.5.2(react@19.3.1)
       next:
         specifier: 16.5.1
         version: 16.5.1(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -308,8 +308,8 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
       sugar-high:
-        specifier: 2.7.1
-        version: 2.7.1
+        specifier: 2.8.0
+        version: 2.8.0
     devDependencies:
       '@publira/design-tokens':
         specifier: 1.1.0
@@ -1451,8 +1451,8 @@ packages:
   '@sonarsource/analyzer-commons-configurations@2.31.0-5284':
     resolution: {integrity: sha512-ruk3blMs9BE9RNSp9LPpWZAIjxJmq4Cp00E3cELIHz7Kym3WxdWGRlKOMYLRQ5tJg/de7jN5AtEElY3bGIfTcw==}
 
-  '@sugar-high/react@2.5.1':
-    resolution: {integrity: sha512-8kp6oN/Cud3Aj+QpvRZFZaA3lIBQwqZVINSkdOuBvK0V6F6ABnzIxqCvK/26uc/zamVb7k1z+h9KTwYL+WXmGg==}
+  '@sugar-high/react@2.5.2':
+    resolution: {integrity: sha512-yggmIau12wggcxxABjHMKucJeojrVD+BGva5vU5eQazPfUX5jUeZbnGzwzJsp/1WGsvEeouM9D266JjRWvX2fA==}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
 
@@ -3653,8 +3653,8 @@ packages:
       babel-plugin-macros:
         optional: true
 
-  sugar-high@2.7.1:
-    resolution: {integrity: sha512-zAm12wQjl7Zx41MrOdX5qyFg2QH1y2GOk1K5sccVcStH5HKuCFxWoYEogptPEteF94RiHKBPXJ7CfuIc5IKv0w==}
+  sugar-high@2.8.0:
+    resolution: {integrity: sha512-tiuB19ISlqfAO0JiggnCuWhOC+IrB6Mh6bSTXY+BXQ42hGU8ArqSp+vNkC+lH0VrhyoW4c6dSJShbE94LOHoSg==}
 
   supports-color@7.2.0:
     resolution: {integrity: sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw==}
@@ -4678,10 +4678,10 @@ snapshots:
 
   '@sonarsource/analyzer-commons-configurations@2.31.0-5284': {}
 
-  '@sugar-high/react@2.5.1(react@19.3.1)':
+  '@sugar-high/react@2.5.2(react@19.3.1)':
     dependencies:
       react: 19.3.1
-      sugar-high: 2.7.1
+      sugar-high: 2.8.0
 
   '@swc/helpers@0.5.24': {}
 
@@ -6887,7 +6887,7 @@ snapshots:
       client-only: 0.0.1
       react: 19.3.1
 
-  sugar-high@2.7.1: {}
+  sugar-high@2.8.0: {}
 
   supports-color@7.2.0:
     dependencies:
