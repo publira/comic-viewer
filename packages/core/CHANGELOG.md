@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/publira/comic-viewer/compare/v1.0.1...v1.0.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **core:** load the pages again when a viewer hidden by Activity is shown ([#697](https://github.com/publira/comic-viewer/issues/697)) ([48fb0c7](https://github.com/publira/comic-viewer/commit/48fb0c7cb08cb01d80c94a56face6c5123e68057)), refs [#696](https://github.com/publira/comic-viewer/issues/696)
+
 ## [1.0.1](https://github.com/publira/comic-viewer/compare/v1.0.0...v1.0.1) (2026-12-07)
 
 
