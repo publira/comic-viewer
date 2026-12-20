@@ -680,14 +680,19 @@ export const useViewportImages = <TPage extends ViewerPage>({
         ...[...pageImagesRef.current.values()].map((image) => image.bitmap),
         ...retiredImageBitmapsRef.current,
       ]);
-      // React Strict Mode deliberately re-runs effects during development.
-      // Its simulated unmount preserves state, so an aborted "loading" entry
-      // must not prevent the following effect from starting a fresh request.
+      // `<Activity>` runs this cleanup when it hides the viewer, and React
+      // Strict Mode when it simulates an unmount, and both keep the state for
+      // when the effects run again. The state is emptied with the refs, so a
+      // page shown again is drawn from a fresh load rather than from a bitmap
+      // closed above, and an aborted "loading" entry does not keep the next
+      // effect from starting a fresh request.
       pageImageRequestsRef.current.clear();
       pageSourcesRef.current.clear();
       pageImagesRef.current = new Map();
       pageLoadStatesRef.current = new Map();
       retiredImageBitmapsRef.current = [];
+      setPageImages(new Map());
+      setPageLoadStates(new Map());
     },
     []
   );

@@ -1,6 +1,8 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { StrictMode } from "react";
+import { Activity, StrictMode, createElement } from "react";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Mock } from "vitest";
 
 import type { PageLoadError } from "./page-load";
 import {
@@ -201,6 +203,91 @@ describe(useViewportImages, () => {
     });
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("loads a page again once an Activity that hid the viewer shows it", async () => {
+    const fetchedUrls: string[] = [];
+    const closes: Mock<() => void>[] = [];
+
+    // The load that follows the reveal stays pending, so what the hook returns
+    // as the viewer reappears is what it held, not what it loads afterwards.
+    let releaseReload: (() => void) | undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<MockFetch>(async (input) => {
+        fetchedUrls.push(String(input));
+
+        if (fetchedUrls.length > 1) {
+          // eslint-disable-next-line promise/avoid-new -- The reload must stay pending until the test releases it.
+          await new Promise<void>((resolve) => {
+            releaseReload = resolve;
+          });
+        }
+
+        return {
+          arrayBuffer: () => Promise.resolve(new ArrayBuffer(1)),
+          ok: true,
+        };
+      })
+    );
+    vi.stubGlobal(
+      "createImageBitmap",
+      vi.fn(() => {
+        const close = vi.fn<() => void>();
+        closes.push(close);
+
+        return Promise.resolve({ close, height: 1, width: 1 });
+      })
+    );
+    let mode: "hidden" | "visible" = "visible";
+
+    const { rerender, result } = renderHook(
+      () =>
+        useViewportImages({
+          keepImages: false,
+          plugins: [],
+          preloadIndices: [],
+          shouldLoadImages: true,
+          cachedIndices: [0],
+          pages: testPages,
+          getPageRequirement,
+        }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) =>
+          // oxlint-disable-next-line react/no-children-prop -- `createElement` type-checks `ActivityProps`, which requires `children` among the props, and this file has no JSX.
+          createElement(Activity, { children, mode }),
+      }
+    );
+
+    await waitFor(() => {
+      expect(result.current.images.size).toBe(1);
+    });
+
+    mode = "hidden";
+    act(() => {
+      rerender();
+    });
+
+    expect(closes).toHaveLength(1);
+    expect(closes[0]).toHaveBeenCalledOnce();
+
+    mode = "visible";
+    act(() => {
+      rerender();
+    });
+
+    // Nothing the viewer draws as it reappears is the bitmap it closed.
+    expect(result.current.images.size).toBe(0);
+
+    await waitFor(() => {
+      expect(fetchedUrls).toHaveLength(2);
+    });
+    releaseReload?.();
+    await waitFor(() => {
+      expect(result.current.images.size).toBe(1);
+    });
+
+    expect(fetchedUrls).toStrictEqual(["page0.png", "page0.png"]);
   });
 
   it("waits for the size the pages are drawn at before loading them", () => {

@@ -512,6 +512,8 @@ Resolved metadata is not a loaded page: the viewer fetches and decodes the image
 
 A preloaded image is cached and evicted on the same terms as the ones on screen: it is kept until it leaves this wider window, so turning a page onto a preloaded spread draws it without a fetch, and turning back to a spread still inside the window costs nothing either.
 
+A viewer that React's `<Activity>` hides, as a framework does with a route the reader has navigated away from, releases every image it holds while it is hidden, and loads the pages of its window again once it is shown. What it keeps is the reader's place, so the reader returns to the spread they left.
+
 Preloading never delays the spread the reader is waiting for. The extra loads are queued behind the loads of the rail and start only once those have settled, and a page the reader moves away from before its turn comes is dropped, while one already in flight is aborted through the same `AbortSignal` the pipeline threads through `resolvePage`, `customFetch`, and the built-in fetch. The window still only reaches pages whose metadata is resolved, so with `resolvePage` it is `pageResolveOverscan` that decides how far ahead there is anything to preload at all.
 
 ### Pending pages
