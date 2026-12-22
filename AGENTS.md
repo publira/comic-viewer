@@ -24,7 +24,7 @@ The root `package.json` pins the toolchain: Node.js through `devEngines.runtime`
 - `pnpm check`: Run linter and formatter checks.
 - `pnpm fix`: Automatically fix linting and formatting issues.
 
-`pnpm install` also installs a lefthook pre-commit hook (`lefthook.yml`) that formats the staged JavaScript, TypeScript, CSS, JSON, Markdown, and YAML files with oxfmt and stages the result. It does not lint, so run `pnpm check` before pushing.
+`pnpm install` also installs a lefthook pre-commit hook (`lefthook.yml`) that formats the staged JavaScript, TypeScript, CSS, JSON, Markdown, and YAML files with oxfmt and stages the result. It does not lint, so run `pnpm check` before pushing. The `commit-msg` hook checks the message with commitlint and [`@publira/commitlint-config`](https://github.com/publira/commitlint-config/tree/main/packages/commitlint-config#readme), whose README lists the rules. When it rejects a message, correct it and commit again.
 
 ## Rules & Conventions
 
