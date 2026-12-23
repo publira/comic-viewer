@@ -22,21 +22,21 @@ const ScrambledPage = async () => {
           <h2 className="font-semibold">Scrambled page images</h2>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
             The image of each page is an atlas of tiles, shuffled before it was
-            published. <code>renderPage</code> draws a page as one element per
-            tile, each showing its own part of the atlas as a CSS background,
-            and the seed the page carries tells where every tile goes. The
-            readable page exists only as the browser composites those elements:
-            no canvas, no Blob, and no image URL ever holds it, so there is none
-            to open or export from the developer tools.
+            published. <code>renderPage</code> draws a page as one SVG element
+            per tile, each showing its own part of the atlas, and the seed the
+            page carries tells where every tile goes. The readable page exists
+            only as the browser composites those elements: no canvas, no Blob,
+            and no image URL ever holds it, so there is none to open or export
+            from the developer tools.
           </p>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
-            The tiles are sized in percentages of the page, so they follow it
-            through a resize, a change of spread, and a zoom. Each one reaches
-            slightly over its neighbours, and the atlas keeps a strip of the
-            surrounding artwork around it, so no seam shows where a tile edge
-            falls between two pixels. The viewer loads nothing for pages drawn
-            this way, so the reader loads each atlas itself and offers to try
-            again when one fails.
+            The tiles are placed in the pixels of the page and scaled together,
+            so they stay aligned through a resize, a change of spread, and a
+            zoom. Each one reaches slightly over its neighbours, and the atlas
+            keeps a strip of the surrounding artwork around it, so no seam shows
+            where a tile edge falls between two pixels. The viewer loads nothing
+            for pages drawn this way, so the reader loads each atlas itself and
+            offers to try again when one fails.
           </p>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
             This deters casual extraction and is not a security boundary. A

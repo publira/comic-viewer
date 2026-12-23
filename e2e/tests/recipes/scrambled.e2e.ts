@@ -31,7 +31,7 @@ const expectTilesDrawn = async (page: Page, titles: string[]) => {
     // oxlint-disable-next-line no-await-in-loop -- The pages are checked one after the other for a readable failure.
     await expect(pages.nth(index)).toHaveAccessibleName(title);
     // oxlint-disable-next-line no-await-in-loop -- As above.
-    await expect(pages.nth(index).locator("> div")).toHaveCount(TILE_COUNT);
+    await expect(pages.nth(index).locator("> svg")).toHaveCount(TILE_COUNT);
   }
 };
 
@@ -59,7 +59,7 @@ const expectReadable = async (page: Page) => {
         image.src = `/basic-pages/page-${number}.jpg`;
         image.style.cssText =
           "position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: fill;";
-        element.append(image);
+        element.after(image);
         await image.decode();
       })
     );
@@ -271,7 +271,7 @@ test("offers to load a page again after its atlas failed", async ({ page }) => {
 
   await expect(alert).toContainText("Page 1 could not be loaded.");
   // The facing page is not held up by it.
-  await expect(page.locator(currentPages).first().locator("> div")).toHaveCount(
+  await expect(page.locator(currentPages).first().locator("> svg")).toHaveCount(
     TILE_COUNT
   );
 

@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
@@ -6,7 +5,7 @@ import {
   getTileCells,
   getTileGrid,
   getTilePlacements,
-  getTileStyles,
+  TILE_OVERLAP,
   TILE_SIZE,
 } from "../app/_components/scrambled-tiles.ts";
 import { scrambleImage } from "./scramble-image.ts";
@@ -16,12 +15,6 @@ const seed = 1_207_959_301;
 const inOrder = (count: number) =>
   Array.from({ length: count }, (_, index) => index);
 
-/** Reads the two shares a background position or size is made of. */
-const parseShares = (value: CSSProperties["backgroundSize"]) =>
-  String(value)
-    .split(" ")
-    .map((part) => Number(part.replace("%", "")) / 100);
-
 /** Draws a page on which every pixel differs from the ones around it. */
 const createPage = async (width: number, height: number) => {
   const pixels = Buffer.alloc(width * height * 3);
@@ -30,11 +23,9 @@ const createPage = async (width: number, height: number) => {
     pixels.writeUIntBE((pixel * 7919) % 0xff_ff_ff, pixel * 3, 3);
   }
 
-  const image = await sharp(pixels, { raw: { channels: 3, height, width } })
+  return await sharp(pixels, { raw: { channels: 3, height, width } })
     .png()
     .toBuffer();
-
-  return { image, pixels };
 };
 
 describe(getTileCells, () => {
@@ -74,18 +65,23 @@ describe(getTilePlacements, () => {
     { height: 360, name: "divided evenly", width: 240 },
     { height: 361, name: "one pixel over", width: 241 },
     { height: 70, name: "smaller than a tile", width: 50 },
-  ])("covers a page $name without leaving it", ({ height, width }) => {
+  ])("covers a page $name and the overlap around it", ({ height, width }) => {
     const placements = getTilePlacements({ height, seed, width });
-    const covered = new Uint8Array(width * height);
+    const framedWidth = width + TILE_OVERLAP * 2;
+    const framedHeight = height + TILE_OVERLAP * 2;
+    const covered = new Uint8Array(framedWidth * framedHeight);
 
     for (const tile of placements) {
-      expect(tile.left).toBeGreaterThanOrEqual(0);
-      expect(tile.top).toBeGreaterThanOrEqual(0);
-      expect(tile.left + tile.width).toBeLessThanOrEqual(width);
-      expect(tile.top + tile.height).toBeLessThanOrEqual(height);
+      const left = tile.left + TILE_OVERLAP;
+      const top = tile.top + TILE_OVERLAP;
 
-      for (let row = tile.top; row < tile.top + tile.height; row += 1) {
-        const start = row * width + tile.left;
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(top).toBeGreaterThanOrEqual(0);
+      expect(left + tile.width).toBeLessThanOrEqual(framedWidth);
+      expect(top + tile.height).toBeLessThanOrEqual(framedHeight);
+
+      for (let row = top; row < top + tile.height; row += 1) {
+        const start = row * framedWidth + left;
         covered.fill(1, start, start + tile.width);
       }
     }
@@ -107,38 +103,6 @@ describe(getTilePlacements, () => {
   });
 });
 
-describe(getTileStyles, () => {
-  it("shows the part of the atlas its placement names", () => {
-    const page = {
-      seed,
-      height: 1000,
-      id: "page-1",
-      src: "/page-1.jpg",
-      title: "Page 1",
-      width: 800,
-    };
-
-    const { atlasHeight, atlasWidth } = getTileGrid(page);
-    const placements = getTilePlacements(page);
-
-    for (const [tile, style] of getTileStyles(page).entries()) {
-      const placement = placements[tile];
-      const [scaleX, scaleY] = parseShares(style.backgroundSize);
-      const [shareX, shareY] = parseShares(style.backgroundPosition);
-
-      // At its natural size, the background is the atlas at its own size.
-      expect(placement.width * scaleX).toBeCloseTo(atlasWidth);
-      expect(placement.height * scaleY).toBeCloseTo(atlasHeight);
-      expect(shareX * (atlasWidth - placement.width)).toBeCloseTo(
-        placement.atlasLeft
-      );
-      expect(shareY * (atlasHeight - placement.height)).toBeCloseTo(
-        placement.atlasTop
-      );
-    }
-  });
-});
-
 describe(scrambleImage, () => {
   it.each([
     { height: 360, width: 240 },
@@ -148,33 +112,48 @@ describe(scrambleImage, () => {
     "gives back a $width by $height page through its placements",
     async ({ height, width }) => {
       const page = { height, seed, width };
-      const { image, pixels } = await createPage(width, height);
+      const image = await createPage(width, height);
+
+      // The tiles at the edges go on past the page with its outermost pixels.
+      const { data: expected, info } = await sharp(image)
+        .extend({
+          bottom: TILE_OVERLAP,
+          extendWith: "copy",
+          left: TILE_OVERLAP,
+          right: TILE_OVERLAP,
+          top: TILE_OVERLAP,
+        })
+        .raw()
+        .toBuffer({ resolveWithObject: true });
 
       const atlasImage = await scrambleImage(image, page);
       const atlas = await atlasImage.raw().toBuffer();
       const { atlasWidth } = getTileGrid(page);
-      const restored = Buffer.alloc(pixels.length);
+      const restored = Buffer.alloc(expected.length);
 
       for (const tile of getTilePlacements(page)) {
+        const left = tile.left + TILE_OVERLAP;
+        const top = tile.top + TILE_OVERLAP;
+
         for (let row = 0; row < tile.height; row += 1) {
           const start =
             ((tile.atlasTop + row) * atlasWidth + tile.atlasLeft) * 3;
 
           atlas.copy(
             restored,
-            ((tile.top + row) * width + tile.left) * 3,
+            ((top + row) * info.width + left) * 3,
             start,
             start + tile.width * 3
           );
         }
       }
 
-      expect(restored.equals(pixels)).toBeTruthy();
+      expect(restored.equals(expected)).toBeTruthy();
     }
   );
 
   it("rejects an image of another size than its page", async () => {
-    const { image } = await createPage(50, 70);
+    const image = await createPage(50, 70);
 
     await expect(
       scrambleImage(image, { seed, height: 70, width: 60 })

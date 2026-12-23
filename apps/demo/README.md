@@ -35,11 +35,11 @@ A page need not divide evenly: the last column and row are cut short, and every 
 
 ### Draw the tiles
 
-The page type extends `PageMetadata` with the atlas and the seed, and `renderPage` draws each page inside `ViewportPage` as one absolutely positioned element per tile, with the atlas as its CSS background:
+The page type extends `PageMetadata` with the atlas and the seed, and `renderPage` draws each page inside `ViewportPage` as an `svg` element whose `viewBox` has the size of the page. Every tile is a nested `svg` that shows its own part of the atlas:
 
-- `getTileStyles` in `app/_components/scrambled-tiles.ts` undoes the shuffle and gives every tile its place on the page and its part of the atlas. All lengths are percentages, so the tiles follow the page through a resize, a change of spread, and a zoom. Each tile reaches 2 pixels over its neighbours, where both show the same artwork, so no gap opens at a fractional size.
+- `getTilePlacements` in `app/_components/scrambled-tiles.ts` undoes the shuffle and gives every tile its place on the page and its part of the atlas, in whole pixels. The browser scales all the tiles together, so they stay aligned through a resize, a change of spread, and a zoom. Tiles sized one by one, such as elements with a CSS background, are each rounded to the device pixels, and the artwork steps where two of them meet. Each tile reaches 2 pixels over its neighbours, where both show the same artwork, so nothing shines through at a fractional size. The outermost tiles reach past the page in the same way, and the page clips them.
 - `useScrambledImages` in `app/_components/use-scrambled-images.ts` loads the atlases, because the viewer loads nothing for a page drawn through `renderPage`. A page reports `aria-busy` until its atlas is there, and offers to try again when it fails.
-- The element around the tiles is an image to assistive technology, named by the `title` of the page.
+- The outer `svg` is an image to assistive technology, named by the `title` of the page.
 
 ### Limitations
 

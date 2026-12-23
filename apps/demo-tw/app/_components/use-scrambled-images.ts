@@ -12,14 +12,14 @@ export interface ScrambledImages {
 
 /**
  * Loads the scrambled atlases a reader draws its tiles from. The viewer loads
- * nothing for a page drawn through `renderPage`, and a CSS background reports
- * neither its arrival nor its failure, so the reader has to ask for each image
- * itself. The state is kept above the pages because the page rail mounts a page
- * anew on every turn, and a page already loaded must not start over.
+ * nothing for a page drawn through `renderPage`, and the dozens of tiles of a
+ * page share one image, so the reader asks for each image once, itself. The
+ * state is kept above the pages because the page rail mounts a page anew on
+ * every turn, and a page already loaded must not start over.
  */
 export const useScrambledImages = (): ScrambledImages => {
   // Holding on to the elements keeps the images in the memory of the browser,
-  // where the background of a tile mounted later finds them without a request.
+  // where a tile mounted later finds them without a request.
   const imagesRef = useRef(new Map<string, HTMLImageElement>());
 
   const [statuses, setStatuses] = useState<

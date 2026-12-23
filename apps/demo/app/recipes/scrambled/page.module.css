@@ -39,6 +39,7 @@
   flex: none;
   width: min(100cqw, 100cqh * var(--page-width) / var(--page-height));
   aspect-ratio: var(--page-width) / var(--page-height);
+  overflow: hidden;
   background: #19191f;
 }
 
@@ -57,14 +58,14 @@
   width: calc(var(--page-width) * 1px);
 }
 
+/* The outermost tiles reach past the drawing for the page to clip, or a line of
+   its background could show along an edge that falls between two pixels. */
 .tiles {
   position: absolute;
   inset: 0;
-}
-
-.tile {
-  position: absolute;
-  background-repeat: no-repeat;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 .pageError {

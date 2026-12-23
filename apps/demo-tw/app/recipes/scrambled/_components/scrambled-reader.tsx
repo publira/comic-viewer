@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo } from "react";
 import type { CSSProperties } from "react";
 
-import { getTileStyles } from "#components/scrambled-tiles";
+import { getTileGrid, getTilePlacements } from "#components/scrambled-tiles";
 import type { ScrambledPage } from "#components/scrambled-tiles";
 import { useScrambledImages } from "#components/use-scrambled-images";
 import type { ScrambledImageStatus } from "#components/use-scrambled-images";
@@ -42,17 +42,33 @@ const PageNavigation = () => {
 type PageStyle = CSSProperties & Record<`--${string}`, number>;
 
 /**
- * Lays the tiles of a page out where they belong. Each one is an element that
- * shows its own part of the shared atlas, so the readable page exists only as
- * the browser composites them. The memo keeps the tiles out of the renders a
- * swipe, a pan, and a pinch go through on every move.
+ * Lays the tiles of a page out where they belong. Each one is a nested `svg`
+ * that shows its own part of the shared atlas, so the readable page exists only
+ * as the browser composites them. All of them are placed in whole page pixels
+ * and scaled together. Elements sized in percentages would be rounded to the
+ * device pixels one by one, and the artwork would step where two tiles meet.
+ * The memo keeps the tiles out of the renders a swipe, a pan, and a pinch go
+ * through on every move.
  */
-const PageTiles = memo(({ page }: { page: ScrambledPage }) =>
-  getTileStyles(page).map((style, tile) => (
-    // oxlint-disable-next-line react/no-array-index-key -- The position of a tile is its identity.
-    <div className="absolute bg-no-repeat" key={tile} style={style} />
-  ))
-);
+const PageTiles = memo(({ page }: { page: ScrambledPage }) => {
+  const { atlasHeight, atlasWidth } = getTileGrid(page);
+
+  return getTilePlacements(page).map(
+    ({ atlasLeft, atlasTop, height, left, top, width }) => (
+      <svg
+        aria-hidden="true"
+        height={height}
+        key={`${left}-${top}`}
+        viewBox={`${atlasLeft} ${atlasTop} ${width} ${height}`}
+        width={width}
+        x={left}
+        y={top}
+      >
+        <image height={atlasHeight} href={page.src} width={atlasWidth} />
+      </svg>
+    )
+  );
+});
 
 PageTiles.displayName = "PageTiles";
 
@@ -84,19 +100,23 @@ const ScrambledPageView = ({
     // a page can pan.
     <ComicViewer.ViewportPage className="flex h-full w-full min-w-0 items-center justify-center group-data-[page-fit-mode=height]/viewport:[container-type:size] data-[page-side=left]:justify-end data-[page-side=right]:justify-start">
       <div
-        className="relative aspect-[var(--page-width)/var(--page-height)] w-[min(100cqw,100cqh*var(--page-width)/var(--page-height))] flex-none bg-slate-900 group-data-[page-fit-mode=actual]/viewport:w-[calc(var(--page-width)*1px)] group-data-[page-fit-mode=width]/viewport:w-full"
+        className="relative aspect-[var(--page-width)/var(--page-height)] w-[min(100cqw,100cqh*var(--page-width)/var(--page-height))] flex-none overflow-hidden bg-slate-900 group-data-[page-fit-mode=actual]/viewport:w-[calc(var(--page-width)*1px)] group-data-[page-fit-mode=width]/viewport:w-full"
         data-page-status={status}
         style={pageStyle}
       >
-        <div
+        <svg
           aria-busy={status === "loading" || undefined}
           aria-label={page.title}
-          className="absolute inset-0"
-          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- An `img` element would need the readable page as its source.
+          // The outermost tiles reach past the drawing for the page to clip, or a
+          // line of its background could show along an edge that falls between
+          // two pixels.
+          className="absolute inset-0 size-full overflow-visible"
+          preserveAspectRatio="none"
           role="img"
+          viewBox={`0 0 ${page.width} ${page.height}`}
         >
           {status === "loaded" && <PageTiles page={page} />}
-        </div>
+        </svg>
         {status === "error" && (
           <div
             className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-sm text-slate-100"
