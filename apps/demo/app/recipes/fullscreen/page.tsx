@@ -6,7 +6,7 @@ import { FullscreenComicViewer } from "./_components/fullscreen-comic-viewer";
 import styles from "./page.module.css";
 
 const sourceCode = `import * as ComicViewer from "@publira/comic-viewer";
-import { useCallback, useRef, useSyncExternalStore } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 
 const subscribeToFullscreenChange = (onFullscreenChange) => {
   document.addEventListener("fullscreenchange", onFullscreenChange);
@@ -19,10 +19,12 @@ const subscribeToFullscreenChange = (onFullscreenChange) => {
 // Whether the API exists never changes, so there is nothing to listen to.
 const subscribeToNothing = () => () => undefined;
 
-const isFullscreenEnabled = () => document.fullscreenEnabled;
+// Safari on iPhone leaves the property undefined.
+const isFullscreenEnabled = () => Boolean(document.fullscreenEnabled);
 
 // Rendering happens on the server, where there is no Fullscreen API to ask.
 const getServerSnapshot = () => false;
+const getServerSupport = () => null;
 
 const useFullscreen = (targetRef) => {
   // Reading the state back from the document, rather than from the return of
@@ -37,8 +39,9 @@ const useFullscreen = (targetRef) => {
   const isSupported = useSyncExternalStore(
     subscribeToNothing,
     isFullscreenEnabled,
-    getServerSnapshot
+    getServerSupport
   );
+  const [refusedAction, setRefusedAction] = useState(null);
 
   const toggleFullscreen = useCallback(async () => {
     const target = targetRef.current;
@@ -47,20 +50,44 @@ const useFullscreen = (targetRef) => {
       return;
     }
 
-    if (document.fullscreenElement === null) {
-      await target.requestFullscreen();
-      return;
-    }
+    const wasFullscreen = document.fullscreenElement === target;
 
-    await document.exitFullscreen();
+    // Taking the message down first lets a second refusal be announced again.
+    setRefusedAction(null);
+
+    try {
+      await (wasFullscreen
+        ? document.exitFullscreen()
+        : target.requestFullscreen());
+    } catch {
+      setRefusedAction(wasFullscreen ? "exit" : "enter");
+    }
   }, [targetRef]);
 
-  return { isFullscreen, isSupported, toggleFullscreen };
+  // A refusal is out of date once the document made the change after all, such
+  // as when Escape left fullscreen.
+  const failedAction =
+    refusedAction === (isFullscreen ? "exit" : "enter") ? refusedAction : null;
+
+  return { failedAction, isFullscreen, isSupported, toggleFullscreen };
+};
+
+const failureMessages = {
+  enter: "Full screen could not be opened. Please try again.",
+  exit: "Full screen could not be closed. Try again or press Esc.",
+};
+
+const getButtonLabel = (isFullscreen, isSupported) => {
+  if (isSupported === false) {
+    return "Full screen unavailable";
+  }
+
+  return isFullscreen ? "Exit full screen" : "Enter full screen";
 };
 
 export const Reader = ({ pages }) => {
   const containerRef = useRef(null);
-  const { isFullscreen, isSupported, toggleFullscreen } =
+  const { failedAction, isFullscreen, isSupported, toggleFullscreen } =
     useFullscreen(containerRef);
 
   // The container is the element handed to the screen, so the control goes
@@ -74,11 +101,16 @@ export const Reader = ({ pages }) => {
       </ComicViewer.Root>
       <button
         disabled={!isSupported}
-        onClick={() => void toggleFullscreen()}
+        onClick={toggleFullscreen}
         type="button"
       >
-        {isFullscreen ? "Exit full screen" : "Enter full screen"}
+        {getButtonLabel(isFullscreen, isSupported)}
       </button>
+      {failedAction !== null && (
+        <p className="fullscreen-failure" role="alert">
+          {failureMessages[failedAction]}
+        </p>
+      )}
     </div>
   );
 };`;
@@ -105,6 +137,13 @@ const FullscreenPage = () => (
           measures its container with a <code>ResizeObserver</code>, so the page
           fit and the switch between the single- and double-page layouts follow
           the container into fullscreen and back out on their own.
+        </p>
+        <p>
+          A browser can refuse the change, in which case the promise of the call
+          rejects. The demo then says so in an alert inside the container, where
+          it is also visible in fullscreen, and the button stays available for
+          another try. Where the document may not use fullscreen at all, the
+          button is disabled and says that it is unavailable.
         </p>
       </section>
       <SourceCodePanel code={sourceCode} />

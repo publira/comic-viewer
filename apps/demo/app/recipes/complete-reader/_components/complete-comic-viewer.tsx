@@ -104,6 +104,11 @@ const ZoomControls = () => {
   );
 };
 
+const fullscreenFailureMessages = {
+  enter: "Full screen could not be opened. Please try again.",
+  exit: "Full screen could not be closed. Try again or press Esc.",
+};
+
 interface CompleteComicViewerProps {
   pages: readonly ViewerPage[];
 }
@@ -115,7 +120,7 @@ interface CompleteComicViewerProps {
 export const CompleteComicViewer = ({ pages }: CompleteComicViewerProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const { isFullscreen, isSupported, toggleFullscreen } =
+  const { failedAction, isFullscreen, isSupported, toggleFullscreen } =
     useFullscreen(containerRef);
 
   const { currentIndex, isRestored, resetProgress, saveIndex, storedIndex } =
@@ -125,14 +130,6 @@ export const CompleteComicViewer = ({ pages }: CompleteComicViewerProps) => {
   // viewer still shows single pages where a spread does not fit.
   const [viewMode, setViewMode] = useState<ViewMode>("double");
   const plugins = useMemo(() => [createSampleFailurePlugin()], []);
-
-  const handleFullscreenToggle = async () => {
-    try {
-      await toggleFullscreen();
-    } catch {
-      // A browser that turns the request down leaves the reader as it is.
-    }
-  };
 
   return (
     <>
@@ -177,7 +174,7 @@ export const CompleteComicViewer = ({ pages }: CompleteComicViewerProps) => {
               {isSupported ? (
                 <button
                   className={styles.toolbarButton}
-                  onClick={handleFullscreenToggle}
+                  onClick={toggleFullscreen}
                   type="button"
                 >
                   {isFullscreen ? "Exit full screen" : "Enter full screen"}
@@ -188,6 +185,11 @@ export const CompleteComicViewer = ({ pages }: CompleteComicViewerProps) => {
           </ComicViewer.Root>
         ) : (
           <p className={styles.restoring}>Restoring your place…</p>
+        )}
+        {failedAction !== null && (
+          <p className={styles.fullscreenFailure} role="alert">
+            {fullscreenFailureMessages[failedAction]}
+          </p>
         )}
       </div>
       <div className={styles.progress}>

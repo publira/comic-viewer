@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import type { RefObject } from "react";
 
 /**
@@ -20,17 +20,23 @@ const subscribeToNothing = () => () => {
   // The value is fixed for the lifetime of the document.
 };
 
-const isFullscreenEnabled = () => document.fullscreenEnabled;
+// Safari on iPhone leaves the property undefined.
+const isFullscreenEnabled = () => Boolean(document.fullscreenEnabled);
 
 /** Rendering happens on the server, where there is no Fullscreen API to ask. */
 const getServerSnapshot = () => false;
+const getServerSupport = () => null;
+
+type FullscreenAction = "enter" | "exit";
 
 interface Fullscreen {
+  /** The last change the browser refused, until a retry or a later change. */
+  failedAction: FullscreenAction | null;
   /** Whether the element behind the ref is the one currently filling the screen. */
   isFullscreen: boolean;
-  /** Whether this document is allowed to enter fullscreen at all. */
-  isSupported: boolean;
-  /** Enters fullscreen, or leaves it when an element already fills the screen. */
+  /** Whether this document may enter fullscreen, or null before hydration. */
+  isSupported: boolean | null;
+  /** Enters or leaves fullscreen. A refusal sets `failedAction`, not a rejection. */
   toggleFullscreen: () => Promise<void>;
 }
 
@@ -63,7 +69,11 @@ export const useFullscreen = (
   const isSupported = useSyncExternalStore(
     subscribeToNothing,
     isFullscreenEnabled,
-    getServerSnapshot
+    getServerSupport
+  );
+
+  const [refusedAction, setRefusedAction] = useState<FullscreenAction | null>(
+    null
   );
 
   const toggleFullscreen = useCallback(async () => {
@@ -73,14 +83,24 @@ export const useFullscreen = (
       return;
     }
 
-    if (document.fullscreenElement === null) {
-      await target.requestFullscreen();
+    const wasFullscreen = document.fullscreenElement === target;
 
-      return;
+    // Taking the message down first lets a second refusal be announced again.
+    setRefusedAction(null);
+
+    try {
+      await (wasFullscreen
+        ? document.exitFullscreen()
+        : target.requestFullscreen());
+    } catch {
+      setRefusedAction(wasFullscreen ? "exit" : "enter");
     }
-
-    await document.exitFullscreen();
   }, [targetRef]);
 
-  return { isFullscreen, isSupported, toggleFullscreen };
+  // A refusal is out of date once the document made the change after all, such
+  // as when Escape left fullscreen.
+  const failedAction =
+    refusedAction === (isFullscreen ? "exit" : "enter") ? refusedAction : null;
+
+  return { failedAction, isFullscreen, isSupported, toggleFullscreen };
 };
