@@ -21,9 +21,11 @@ import type {
 import { isAvailable } from "./browser-api";
 import { composeClassName } from "./class-names";
 import type { CustomPropertyStyle } from "./custom-property-style";
+import { useSpreadPages } from "./page-spread";
+import type { SpreadPageList } from "./page-spread";
 import { useControlsHold } from "./use-controls-hold";
 import { useViewerContext } from "./viewer-context";
-import type { PageMetadata, ViewerSlot, ViewMode } from "./viewer-context";
+import type { ViewerSlot, ViewMode } from "./viewer-context";
 import { getSlotPage } from "./viewer-slot-pages";
 import type { ViewerSlotPages } from "./viewer-slot-pages";
 import {
@@ -135,14 +137,10 @@ export const NextPageButton = ({
   onClick,
   ...props
 }: PageNavigationButtonProps): JSX.Element => {
-  const {
-    currentIndex,
-    goToNext,
-    maxIndex,
-    pages,
-    spreadStartIndex,
-    viewMode,
-  } = useViewerContext();
+  const { currentIndex, goToNext, maxIndex, spreadStartIndex, viewMode } =
+    useViewerContext();
+
+  const pages = useSpreadPages();
 
   const isDisabled =
     disabled ||
@@ -237,7 +235,7 @@ interface PageStatusInput extends ViewerSlotPages {
   maxIndex: number;
   pageCount: number;
   /** The page list, which reports the pages that fill a spread on their own. */
-  pages: readonly (PageMetadata | undefined)[];
+  pages: SpreadPageList;
   spreadStartIndex: number;
   viewMode: ViewMode;
 }
@@ -321,11 +319,12 @@ const useProgressIndex = (): number => {
     currentIndex,
     maxIndex,
     minIndex,
-    pages,
     scrubPosition,
     spreadStartIndex,
     viewMode,
   } = useViewerContext();
+
+  const pages = useSpreadPages();
 
   return scrubPosition === null
     ? currentIndex
@@ -348,11 +347,12 @@ export const PageStatus = ({
     endPages,
     maxIndex,
     pageCount,
-    pages,
     spreadStartIndex,
     startPages,
     viewMode,
   } = useViewerContext();
+
+  const pages = useSpreadPages();
 
   const progressIndex = useProgressIndex();
 
@@ -425,8 +425,10 @@ export const PageProgressTrack = ({
 }: PageProgressTrackProps): JSX.Element => {
   const pageProgress = useContext(PageProgressContext);
 
-  const { maxIndex, pageCount, pages, spreadStartIndex, viewMode } =
+  const { maxIndex, pageCount, spreadStartIndex, viewMode } =
     useViewerContext();
+
+  const pages = useSpreadPages();
 
   const progressIndex = useProgressIndex();
 
@@ -508,13 +510,14 @@ export const PageProgressSlider = ({
     maxIndex,
     minIndex,
     pageCount,
-    pages,
     scrubPosition,
     setScrubPosition,
     spreadStartIndex,
     startPages,
     viewMode,
   } = useViewerContext();
+
+  const pages = useSpreadPages();
 
   const [isScrubbing, setIsScrubbing] = useState(false);
   // A drag ends on an event that arrives from the window rather than through

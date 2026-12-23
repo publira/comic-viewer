@@ -320,6 +320,42 @@ describe(Viewport, () => {
     );
   });
 
+  it("keeps the sides of the pages once a spread page is forgotten", async () => {
+    const { container } = render(
+      <ViewerProvider<TestPage>
+        initialReadingDirection="ltr"
+        initialViewMode="double"
+        pageCount={20}
+        resolvePage={(index) => ({
+          id: `p${index + 1}`,
+          layout: index === 0 ? "spread" : "single",
+          src: `page${index + 1}.png`,
+          title: `Page ${index + 1}`,
+        })}
+      >
+        <Viewport<TestPage>
+          renderPage={(page) => <ViewportPage>{page.title}</ViewportPage>}
+        />
+        <GoToIndexButton index={11} />
+      </ViewerProvider>
+    );
+
+    await screen.findByText("Page 1");
+    fireEvent.click(screen.getByRole("button", { name: "Go to index" }));
+    await screen.findByText("Page 13");
+
+    const currentPages = container.querySelectorAll<HTMLElement>(
+      '.pcv-viewport-page-set[data-rail-slot="current"] .pcv-page'
+    );
+
+    expect(
+      [...currentPages].map((page) => [page.textContent, page.dataset.pageSide])
+    ).toStrictEqual([
+      ["Page 12", "left"],
+      ["Page 13", "right"],
+    ]);
+  });
+
   it("reports a spread page in single-page mode as well", () => {
     const { container } = render(
       <ViewerProvider

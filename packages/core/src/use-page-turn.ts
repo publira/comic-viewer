@@ -11,6 +11,7 @@ import type { RefObject, TransitionEvent as ReactTransitionEvent } from "react";
 import { isAvailable } from "./browser-api";
 import { getPageRequirement } from "./page-image-request";
 import type { PageLoadError } from "./page-load";
+import type { SpreadPageList } from "./page-spread";
 import { runPageChangeHooks } from "./plugin";
 import type { ViewerPlugin } from "./plugin";
 import { getPageImageKey, useViewportImages } from "./use-viewport-images";
@@ -150,6 +151,8 @@ interface UsePageTurnOptions<TPage extends ViewerPage> {
    * instead of turning to it, or `null` while no scrub is in progress.
    */
   scrubSpread: ScrubSpread | null;
+  /** The list the pages are grouped by, which outlives their metadata. */
+  spreadPages: SpreadPageList;
   spreadStartIndex: number;
   usesManagedImageLoading: boolean;
   usesPageRail: boolean;
@@ -190,6 +193,7 @@ export const usePageTurn = <TPage extends ViewerPage>({
   plugins,
   readingDirection,
   scrubSpread,
+  spreadPages,
   spreadStartIndex,
   usesManagedImageLoading,
   usesPageRail,
@@ -232,6 +236,7 @@ export const usePageTurn = <TPage extends ViewerPage>({
     preloadIndices,
     railSpreadIndices,
   } = useViewportLayout({
+    pages: spreadPages,
     transitionToIndex: pageTurnTransition?.toIndex,
     maxIndex,
     minIndex,
@@ -239,7 +244,6 @@ export const usePageTurn = <TPage extends ViewerPage>({
     spreadStartIndex,
     displayedIndex,
     imagePreloadSpreads,
-    pages,
     usesPageRail,
     viewMode,
   });
@@ -285,7 +289,7 @@ export const usePageTurn = <TPage extends ViewerPage>({
       maxIndex,
       spreadStartIndex,
       viewMode,
-      pages
+      spreadPages
     ).every((index) => {
       // An index outside the page list belongs to a slot page, which holds
       // content of its own and never waits for the image cache.
@@ -362,7 +366,7 @@ export const usePageTurn = <TPage extends ViewerPage>({
       minIndex,
       spreadStartIndex,
       viewMode,
-      pages
+      spreadPages
     );
 
     const nextIndex = getNextSpreadIndex(
@@ -370,7 +374,7 @@ export const usePageTurn = <TPage extends ViewerPage>({
       maxIndex,
       spreadStartIndex,
       viewMode,
-      pages
+      spreadPages
     );
 
     const isAdjacent =
@@ -405,9 +409,9 @@ export const usePageTurn = <TPage extends ViewerPage>({
     isScrubbing,
     maxIndex,
     minIndex,
-    pages,
     pageTurnTransition,
     readingDirection,
+    spreadPages,
     spreadStartIndex,
     targetIndex,
     usesManagedImageLoading,

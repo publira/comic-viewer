@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 
 import { composeClassName } from "./class-names";
 import type { PageLoadError } from "./page-load";
+import { useSpreadPages } from "./page-spread";
 import { usePageTurn } from "./use-page-turn";
 import { useViewMode } from "./use-view-mode";
 import { useViewportGestures } from "./use-viewport-gestures";
@@ -130,6 +131,8 @@ export const Viewport = (<TPage extends ViewerPage>({
     toggleControls,
   } = useViewerContext<TPage>();
 
+  const spreadPages = useSpreadPages();
+
   const viewMode = useViewMode(containerRef, doublePageThreshold);
   const usesManagedImageLoading = renderPage === undefined;
   const usesPageRail = children === undefined || layoutTemplate !== undefined;
@@ -144,9 +147,9 @@ export const Viewport = (<TPage extends ViewerPage>({
             maxIndex,
             spreadStartIndex,
             viewMode,
-            pages
+            spreadPages
           ),
-    [maxIndex, minIndex, pages, scrubPosition, spreadStartIndex, viewMode]
+    [maxIndex, minIndex, scrubPosition, spreadPages, spreadStartIndex, viewMode]
   );
 
   const {
@@ -176,6 +179,7 @@ export const Viewport = (<TPage extends ViewerPage>({
     plugins,
     readingDirection,
     scrubSpread,
+    spreadPages,
     spreadStartIndex,
     usesManagedImageLoading,
     usesPageRail,
@@ -190,6 +194,7 @@ export const Viewport = (<TPage extends ViewerPage>({
     isPanning,
     viewportProps,
   } = useViewportGestures({
+    pages: spreadPages,
     currentIndex: scrubSpread?.nearestIndex ?? currentIndex,
     pageFitMode,
     containerRef,
@@ -200,7 +205,6 @@ export const Viewport = (<TPage extends ViewerPage>({
     isTransitioning,
     maxIndex,
     minIndex,
-    pages,
     readingDirection,
     setDragOffset,
     setPageFitMode,
@@ -263,6 +267,7 @@ export const Viewport = (<TPage extends ViewerPage>({
         renderPendingPage={renderPendingPage}
         retryPage={retryPage}
         slideDirection={slideDirection}
+        spreadPages={spreadPages}
         spreadStartIndex={spreadStartIndex}
         startPages={startPages}
         transitionState={transitionState}
