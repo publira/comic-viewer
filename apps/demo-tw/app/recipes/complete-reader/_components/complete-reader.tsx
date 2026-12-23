@@ -29,17 +29,22 @@ const subscribeToNothing = () => () => {
   // The value is fixed for the lifetime of the document.
 };
 
-const isFullscreenEnabled = () => document.fullscreenEnabled;
+// Safari on iPhone leaves the property undefined.
+const isFullscreenEnabled = () => Boolean(document.fullscreenEnabled);
 
 /** Rendering happens on the server, where there is no Fullscreen API to ask. */
 const getServerFullscreen = () => false;
 
+type FullscreenAction = "enter" | "exit";
+
 interface Fullscreen {
+  /** The last change the browser refused, until a retry or a later change. */
+  failedAction: FullscreenAction | null;
   /** Whether the element behind the ref is the one currently filling the screen. */
   isFullscreen: boolean;
   /** Whether this document is allowed to enter fullscreen at all. */
   isSupported: boolean;
-  /** Enters fullscreen, or leaves it when an element already fills the screen. */
+  /** Enters or leaves fullscreen. A refusal sets `failedAction`, not a rejection. */
   toggleFullscreen: () => Promise<void>;
 }
 
@@ -75,6 +80,10 @@ const useFullscreen = (
     getServerFullscreen
   );
 
+  const [refusedAction, setRefusedAction] = useState<FullscreenAction | null>(
+    null
+  );
+
   const toggleFullscreen = useCallback(async () => {
     const target = targetRef.current;
 
@@ -82,16 +91,26 @@ const useFullscreen = (
       return;
     }
 
-    if (document.fullscreenElement === null) {
-      await target.requestFullscreen();
+    const wasFullscreen = document.fullscreenElement === target;
 
-      return;
+    // Taking the message down first lets a second refusal be announced again.
+    setRefusedAction(null);
+
+    try {
+      await (wasFullscreen
+        ? document.exitFullscreen()
+        : target.requestFullscreen());
+    } catch {
+      setRefusedAction(wasFullscreen ? "exit" : "enter");
     }
-
-    await document.exitFullscreen();
   }, [targetRef]);
 
-  return { isFullscreen, isSupported, toggleFullscreen };
+  // A refusal is out of date once the document made the change after all, such
+  // as when Escape left fullscreen.
+  const failedAction =
+    refusedAction === (isFullscreen ? "exit" : "enter") ? refusedAction : null;
+
+  return { failedAction, isFullscreen, isSupported, toggleFullscreen };
 };
 
 /** Namespaced, so one origin can hold the progress of many documents. */
@@ -386,6 +405,11 @@ const PageNavigation = () => {
 /** A key of its own keeps this position apart from the Progress recipe's. */
 const documentId = "complete-reader-sample";
 
+const fullscreenFailureMessages = {
+  enter: "Full screen could not be opened. Please try again.",
+  exit: "Full screen could not be closed. Try again or press Esc.",
+};
+
 interface CompleteReaderProps {
   pages: readonly ViewerPage[];
 }
@@ -397,7 +421,7 @@ interface CompleteReaderProps {
 export const CompleteReader = ({ pages }: CompleteReaderProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const { isFullscreen, isSupported, toggleFullscreen } =
+  const { failedAction, isFullscreen, isSupported, toggleFullscreen } =
     useFullscreen(containerRef);
 
   const { currentIndex, isRestored, resetProgress, saveIndex, storedIndex } =
@@ -408,20 +432,12 @@ export const CompleteReader = ({ pages }: CompleteReaderProps) => {
   const [viewMode, setViewMode] = useState<ViewMode>("double");
   const plugins = useMemo(() => [createSampleFailurePlugin()], []);
 
-  const handleFullscreenToggle = async () => {
-    try {
-      await toggleFullscreen();
-    } catch {
-      // A browser that turns the request down leaves the reader as it is.
-    }
-  };
-
   return (
     <>
       {/* Fullscreen takes the container, so the toolbar goes along with it. */}
       <section
         aria-label="Comic reader"
-        className="aspect-[4/5] min-h-96 w-full overflow-hidden rounded-xl md:aspect-[8/5] [&:fullscreen]:rounded-none"
+        className="relative aspect-[4/5] min-h-96 w-full overflow-hidden rounded-xl md:aspect-[8/5] [&:fullscreen]:rounded-none"
         ref={containerRef}
       >
         {isRestored ? (
@@ -475,7 +491,7 @@ export const CompleteReader = ({ pages }: CompleteReaderProps) => {
               {isSupported ? (
                 <button
                   className={toolbarButtonClassName}
-                  onClick={handleFullscreenToggle}
+                  onClick={toggleFullscreen}
                   type="button"
                 >
                   {isFullscreen ? "Exit full screen" : "Enter full screen"}
@@ -487,6 +503,14 @@ export const CompleteReader = ({ pages }: CompleteReaderProps) => {
         ) : (
           <p className="grid h-full w-full place-items-center bg-slate-950 text-sm text-slate-300">
             Restoring your place…
+          </p>
+        )}
+        {failedAction !== null && (
+          <p
+            className="pointer-events-none absolute end-3 top-3 z-20 max-w-[min(20rem,calc(100%-1.5rem))] rounded-lg bg-black/85 px-3.5 py-2 text-sm text-slate-100 shadow-lg"
+            role="alert"
+          >
+            {fullscreenFailureMessages[failedAction]}
           </p>
         )}
       </section>

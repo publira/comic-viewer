@@ -127,6 +127,20 @@
   opacity: 0.5;
 }
 
+.fullscreenFailure {
+  position: absolute;
+  z-index: 11;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+  max-width: min(20rem, calc(100% - 1.5rem));
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  background: color-mix(in oklab, #000000 85%, transparent);
+  color: var(--demo-viewer-foreground);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
 .restoring {
   color: var(--demo-description-foreground);
   font-size: 0.95rem;

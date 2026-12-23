@@ -21,7 +21,8 @@ const subscribeToFullscreenChange = (onFullscreenChange) => {
 // Whether the API exists never changes, so there is nothing to listen to.
 const subscribeToNothing = () => () => undefined;
 
-const isFullscreenEnabled = () => document.fullscreenEnabled;
+// Safari on iPhone leaves the property undefined.
+const isFullscreenEnabled = () => Boolean(document.fullscreenEnabled);
 
 // Rendering happens on the server, where there is no Fullscreen API to ask.
 const getServerFullscreen = () => false;
@@ -41,6 +42,7 @@ const useFullscreen = (targetRef) => {
     isFullscreenEnabled,
     getServerFullscreen
   );
+  const [refusedAction, setRefusedAction] = useState(null);
 
   const toggleFullscreen = useCallback(async () => {
     const target = targetRef.current;
@@ -49,15 +51,26 @@ const useFullscreen = (targetRef) => {
       return;
     }
 
-    if (document.fullscreenElement === null) {
-      await target.requestFullscreen();
-      return;
-    }
+    const wasFullscreen = document.fullscreenElement === target;
 
-    await document.exitFullscreen();
+    // Taking the message down first lets a second refusal be announced again.
+    setRefusedAction(null);
+
+    try {
+      await (wasFullscreen
+        ? document.exitFullscreen()
+        : target.requestFullscreen());
+    } catch {
+      setRefusedAction(wasFullscreen ? "exit" : "enter");
+    }
   }, [targetRef]);
 
-  return { isFullscreen, isSupported, toggleFullscreen };
+  // A refusal is out of date once the document made the change after all, such
+  // as when Escape left fullscreen.
+  const failedAction =
+    refusedAction === (isFullscreen ? "exit" : "enter") ? refusedAction : null;
+
+  return { failedAction, isFullscreen, isSupported, toggleFullscreen };
 };
 
 const getStorageKey = (documentId) =>
@@ -215,9 +228,14 @@ const ZoomControls = () => {
   );
 };
 
+const fullscreenFailureMessages = {
+  enter: "Full screen could not be opened. Please try again.",
+  exit: "Full screen could not be closed. Try again or press Esc.",
+};
+
 export const Reader = ({ documentId, pages }) => {
   const containerRef = useRef(null);
-  const { isFullscreen, isSupported, toggleFullscreen } =
+  const { failedAction, isFullscreen, isSupported, toggleFullscreen } =
     useFullscreen(containerRef);
   const { currentIndex, isRestored, resetProgress, saveIndex, storedIndex } =
     useReadingProgress(documentId, pages.length);
@@ -225,14 +243,6 @@ export const Reader = ({ documentId, pages }) => {
   // Held here, the choice survives a change of width such as fullscreen. The
   // viewer still shows single pages where a spread does not fit.
   const [viewMode, setViewMode] = useState("double");
-
-  const handleFullscreenToggle = async () => {
-    try {
-      await toggleFullscreen();
-    } catch {
-      // A browser that turns the request down leaves the reader as it is.
-    }
-  };
 
   // Fullscreen takes the container, so the toolbar goes along with it.
   return (
@@ -270,7 +280,7 @@ export const Reader = ({ documentId, pages }) => {
               <ComicViewer.PageFitModeToggle />
               <ZoomControls />
               {isSupported ? (
-                <button onClick={handleFullscreenToggle} type="button">
+                <button onClick={toggleFullscreen} type="button">
                   {isFullscreen ? "Exit full screen" : "Enter full screen"}
                 </button>
               ) : null}
@@ -279,6 +289,11 @@ export const Reader = ({ documentId, pages }) => {
           </ComicViewer.Root>
         ) : (
           <p>Restoring your place…</p>
+        )}
+        {failedAction !== null && (
+          <p className="fullscreen-failure" role="alert">
+            {fullscreenFailureMessages[failedAction]}
+          </p>
         )}
       </div>
       <button
@@ -324,7 +339,9 @@ const CompleteReaderPage = () => (
             The <strong>fullscreen state</strong>, read back from the document
             because the reader can also leave with <kbd>Esc</kbd>. The button is
             left out where the browser does not support fullscreen, and
-            everything else works the same.
+            everything else works the same. A refused change is reported in an
+            alert, as in the <Link href="/recipes/fullscreen">Fullscreen</Link>{" "}
+            recipe.
           </li>
         </ul>
         <p>

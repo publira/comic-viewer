@@ -49,7 +49,12 @@ const CompleteReaderPage = async () => {
               The <strong>fullscreen state</strong>, read back from the document
               because the reader can also leave with <kbd>Esc</kbd>. The button
               is left out where the browser does not support fullscreen, and
-              everything else works the same.
+              everything else works the same. A refused change is reported in an
+              alert, as in the{" "}
+              <Link className="underline" href="/recipes/fullscreen">
+                Fullscreen
+              </Link>{" "}
+              recipe.
             </li>
           </ul>
           <p className="mt-2 text-slate-600 dark:text-slate-300">

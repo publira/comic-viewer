@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { refuseFullscreenRequests } from "#helpers/fullscreen";
 import {
   expectPageCount,
   expectPageLoaded,
@@ -85,23 +86,7 @@ for (const viewport of [
     const pageErrors: Error[] = [];
 
     page.on("pageerror", (error) => pageErrors.push(error));
-    // Only the first two requests are refused, so the third is a real one.
-    await page.addInitScript(() => {
-      const { requestFullscreen } = Element.prototype;
-      let refusals = 2;
-
-      Object.defineProperty(Element.prototype, "requestFullscreen", {
-        value(this: Element, options?: FullscreenOptions) {
-          if (refusals > 0) {
-            refusals -= 1;
-
-            return Promise.reject(new TypeError("Permissions check failed"));
-          }
-
-          return requestFullscreen.call(this, options);
-        },
-      });
-    });
+    await refuseFullscreenRequests(page, 2);
     await page.setViewportSize(viewport);
     await page.goto(route);
 

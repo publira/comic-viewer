@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
+import { refuseFullscreenRequests } from "#helpers/fullscreen";
 import {
   expectPageLoaded,
   expectViewMode,
@@ -186,4 +187,25 @@ test("fits its controls and a failure on a phone", async ({ page }) => {
   }));
 
   expect(document.scrollWidth).toBe(document.clientWidth);
+});
+
+test("explains a refused fullscreen request until a retry succeeds", async ({
+  page,
+}) => {
+  await refuseFullscreenRequests(page, 1);
+  await page.setViewportSize({ height: 844, width: 375 });
+  await page.goto(completeReaderDemo);
+  await turnToNextScreen(page, "Page 2 of 21");
+
+  const failure = page
+    .getByRole("alert")
+    .filter({ hasText: "Full screen could not be opened." });
+
+  await clickReaderControl(page, enterFullscreen);
+  await expect(failure).toBeInViewport({ ratio: 1 });
+
+  await clickReaderControl(page, enterFullscreen);
+  await expect(page.locator(toolbar)).toContainText(exitFullscreen);
+  await expect(failure).toHaveCount(0);
+  await expect(page.locator(pageStatus)).toHaveText("Page 2 of 21");
 });
