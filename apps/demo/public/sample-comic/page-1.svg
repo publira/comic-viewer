@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2000" viewBox="0 0 800 1000">
+<rect x="0" y="0" width="800" height="1000" fill="#fffdf6" stroke-width="0"/>
+<g fill="#1b2333" stroke="#1b2333" stroke-linecap="round" stroke-linejoin="round">
+<style>text { font-family: "Comic Sans MS", "Comic Neue", sans-serif; font-weight: 700; stroke: none; }</style>
+<text x="400" y="92.4" font-size="64" text-anchor="middle">THE LONG STRING</text>
+<text x="400" y="129.0" font-size="20" text-anchor="middle">A SHORT COMIC FOR CHECKING A READER</text>
+<svg x="40" y="150" width="720" height="430" viewBox="40 150 720 430">
+<rect x="40" y="150" width="720" height="430" fill="#bfe3ea" stroke-width="0"/>
+<rect x="40" y="470" width="720" height="110" fill="#4f9fb0" stroke-width="0"/>
+<path d="M30 540C200 400 420 420 770 520V590H30Z" fill="#8fbf7a" stroke-width="4"/>
+<g transform="translate(330 500) scale(1.15)">
+<path d="M-14 -46V0H-24M14 -46V0H24" fill="none" stroke="#1b2333" stroke-width="9"/>
+<path d="M-24 -112L-40 -42H40L24 -112Z" fill="#e4572e" stroke-width="4"/>
+<path d="M-22 -104L-46 -70M22 -104L60 -128" fill="none" stroke="#1b2333" stroke-width="8"/>
+<circle cx="60" cy="-128" r="7" fill="#f6cfa8" stroke-width="3"/>
+<path d="M-46 -150C-58 -230 58 -230 46 -150L52 -122H-52Z" fill="#1b2333" stroke-width="4"/>
+<circle cx="0" cy="-148" r="38" fill="#f6cfa8" stroke-width="4"/>
+<path d="M-37 -160Q0 -205 37 -160Z" fill="#1b2333" stroke-width="4"/>
+<circle cx="-10" cy="-146" r="4.5" fill="#1b2333" stroke-width="0"/>
+<circle cx="18" cy="-146" r="4.5" fill="#1b2333" stroke-width="0"/>
+<path d="M-6 -130Q4 -120 14 -130" fill="none" stroke="#1b2333" stroke-width="3"/>
+</g>
+<g transform="translate(420 295) scale(0.75)">
+<path d="M0 70c-20 20 20 34 0 54s16 30 0 50" fill="none" stroke="#1b2333" stroke-width="3"/>
+<path d="M0 -80L52 -14L0 70L-52 -14Z" fill="#ffd166" stroke-width="4"/>
+<path d="M0 -80L52 -14H0ZM0 70L-52 -14H0Z" fill="#e4572e" stroke-width="4"/>
+</g>
+<g transform="translate(560 520) scale(0.95)">
+<path d="M26 -6C70 -4 66 -50 50 -58" fill="none" stroke="#1b2333" stroke-width="13"/>
+<path d="M-30 0C-34 -44 -22 -80 0 -80S34 -44 30 0Z" fill="#6b7a99" stroke-width="4"/>
+<path d="M-30 -96L-26 -122L-8 -108H8L26 -122L30 -96C36 -62 -36 -62 -30 -96Z" fill="#6b7a99" stroke-width="4"/>
+<circle cx="-11" cy="-90" r="4" fill="#1b2333" stroke-width="0"/>
+<circle cx="11" cy="-90" r="4" fill="#1b2333" stroke-width="0"/>
+<path d="M-16 -78L-40 -82M-16 -74L-40 -70M16 -78L40 -82M16 -74L40 -70" fill="none" stroke="#1b2333" stroke-width="1.5"/>
+</g>
+<path d="M220.1 264.5A145 50 0 1 1 264.3 259.8L285 310Z" fill="#fffdf6" stroke-width="3"/>
+<text x="200" y="209.8" font-size="21" text-anchor="middle">THE WIND IS UP!</text>
+<text x="200" y="234.9" font-size="21" text-anchor="middle">TODAY'S THE DAY.</text>
+</svg>
+<rect x="42.5" y="152.5" width="715" height="425" fill="none" stroke-width="5"/>
+<svg x="40" y="600" width="350" height="360" viewBox="40 600 350 360">
+<rect x="40" y="600" width="350" height="360" fill="#f3d9c0" stroke-width="0"/>
+<g transform="translate(215 1000) scale(2.1)">
+<path d="M26 -6C70 -4 66 -50 50 -58" fill="none" stroke="#1b2333" stroke-width="13"/>
+<path d="M-30 0C-34 -44 -22 -80 0 -80S34 -44 30 0Z" fill="#6b7a99" stroke-width="4"/>
+<path d="M-30 -96L-26 -122L-8 -108H8L26 -122L30 -96C36 -62 -36 -62 -30 -96Z" fill="#6b7a99" stroke-width="4"/>
+<circle cx="-11" cy="-90" r="4" fill="#1b2333" stroke-width="0"/>
+<circle cx="11" cy="-90" r="4" fill="#1b2333" stroke-width="0"/>
+<path d="M-16 -78L-40 -82M-16 -74L-40 -70M16 -78L40 -82M16 -74L40 -70" fill="none" stroke="#1b2333" stroke-width="1.5"/>
+</g>
+<path d="M191.9 719.4A145 50 0 1 1 238.1 719.4L215 740Z" fill="#fffdf6" stroke-width="3"/>
+<text x="215" y="664.8" font-size="21" text-anchor="middle">IS THAT STRING</text>
+<text x="215" y="690.0" font-size="21" text-anchor="middle">LONG ENOUGH?</text>
+</svg>
+<rect x="42.5" y="602.5" width="345" height="355" fill="none" stroke-width="5"/>
+<svg x="410" y="600" width="350" height="360" viewBox="410 600 350 360">
+<rect x="410" y="600" width="350" height="360" fill="#ffd166" stroke-width="0"/>
+<g transform="translate(570 1090) scale(1.75)">
+<path d="M-14 -46V0H-24M14 -46V0H24" fill="none" stroke="#1b2333" stroke-width="9"/>
+<path d="M-24 -112L-40 -42H40L24 -112Z" fill="#e4572e" stroke-width="4"/>
+<path d="M-22 -104L-46 -70M22 -104L70 -120" fill="none" stroke="#1b2333" stroke-width="8"/>
+<circle cx="70" cy="-120" r="7" fill="#f6cfa8" stroke-width="3"/>
+<path d="M-46 -150C-58 -230 58 -230 46 -150L52 -122H-52Z" fill="#1b2333" stroke-width="4"/>
+<circle cx="0" cy="-148" r="38" fill="#f6cfa8" stroke-width="4"/>
+<path d="M-37 -160Q0 -205 37 -160Z" fill="#1b2333" stroke-width="4"/>
+<circle cx="-10" cy="-146" r="4.5" fill="#1b2333" stroke-width="0"/>
+<circle cx="18" cy="-146" r="4.5" fill="#1b2333" stroke-width="0"/>
+<path d="M-6 -130Q4 -120 14 -130" fill="none" stroke="#1b2333" stroke-width="3"/>
+</g>
+<path d="M561.9 714.4A145 50 0 1 1 608.1 714.4L585 735Z" fill="#fffdf6" stroke-width="3"/>
+<text x="585" y="659.8" font-size="21" text-anchor="middle">ONE WAY</text>
+<text x="585" y="685.0" font-size="21" text-anchor="middle">TO FIND OUT.</text>
+</svg>
+<rect x="412.5" y="602.5" width="345" height="355" fill="none" stroke-width="5"/>
+</g>
+</svg>

@@ -90,8 +90,9 @@ const SampleComicPage = () => (
         </ul>
         <p>
           The story and the drawings are original to this project and come under
-          its Apache License 2.0. The lettering is drawn with Comic Neue, a
-          typeface under the SIL Open Font License 1.1.
+          its Apache License 2.0. A script generates every page as an SVG, and
+          the lettering uses a font of your device, so its shapes vary a little
+          between devices.
         </p>
       </section>
       <SourceCodePanel code={sourceCode} />

@@ -17,7 +17,7 @@ The demos are grouped by what each page teaches, and both applications expose th
 | Path | Holds |
 | --- | --- |
 | `/` | The entry point: placeholder-to-full-image loading. |
-| `/features/...` | Capabilities the library provides directly: `spreads`, `spread-page`, `slots`, `ltr`, `controls`, `zoom`. `sample-comic` shows them on [a short comic](../demo/artwork/sample-comic/README.md), for judging lettering, page edges, and the gutter. |
+| `/features/...` | Capabilities the library provides directly: `spreads`, `spread-page`, `slots`, `ltr`, `controls`, `zoom`. `sample-comic` shows them on [a short comic](../demo/README.md#sample-comic), for judging lettering, page edges, and the gutter. |
 | `/recipes/...` | Integration patterns an application builds on top of the library: `fullscreen`, `progress`, `lazy`, `image-errors`, [`scrambled`](#scrambled-page-images), and `complete-reader`, which combines several of them. |
 | `/plugins/...` | Page-pipeline plugins: `decrypted`, `watermark`. |
 

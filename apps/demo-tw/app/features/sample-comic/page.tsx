@@ -45,8 +45,9 @@ const SampleComicPage = async () => {
           </ul>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
             The story and the drawings are original to this project and come
-            under its Apache License 2.0. The lettering is drawn with Comic
-            Neue, a typeface under the SIL Open Font License 1.1.
+            under its Apache License 2.0. A script generates every page as an
+            SVG, and the lettering uses a font of your device, so its shapes
+            vary a little between devices.
           </p>
         </section>
         <SourceCodePanel name={source.path}>{source.code}</SourceCodePanel>

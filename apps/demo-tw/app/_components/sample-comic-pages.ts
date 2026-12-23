@@ -6,8 +6,8 @@ export const sampleComicPages: ViewerPage[] = Array.from(
   (_, index) => ({
     height: 2000,
     id: `sample-comic-page-${index + 1}`,
-    mimeType: "image/webp",
-    src: `/sample-comic/page-${index + 1}.webp`,
+    mimeType: "image/svg+xml",
+    src: `/sample-comic/page-${index + 1}.svg`,
     title: `Page ${index + 1}`,
     width: 1600,
   })

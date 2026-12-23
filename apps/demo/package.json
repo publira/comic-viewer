@@ -21,7 +21,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "scramble-pages": "node scripts/scramble-pages.ts",
-    "render-sample-comic": "node scripts/render-sample-comic.ts"
+    "generate-sample-comic": "node scripts/generate-sample-comic.ts"
   },
   "dependencies": {
     "@publira/comic-viewer": "workspace:*",

@@ -12,7 +12,7 @@ import {
 import { currentPageSet, viewport } from "#helpers/selectors";
 
 const sampleComic = "/features/sample-comic";
-const sampleComicImage = /\/sample-comic\/page-\d+\.webp$/u;
+const sampleComicImage = /\/sample-comic\/page-\d+\.svg$/u;
 
 /** Records the images of the sample comic the page requests. */
 const recordSampleComicRequests = (page: Page) => {
