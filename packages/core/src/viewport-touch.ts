@@ -23,6 +23,20 @@ export const getTouchPair = (
   return first === null || second === null ? null : [first, second];
 };
 
+const DRAG_AXIS_DISTANCE_PX = 6;
+
+/** The axis a drag follows, or `null` until it has moved far enough to tell. */
+export const getDragAxis = (
+  deltaX: number,
+  deltaY: number
+): "x" | "y" | null => {
+  if (Math.hypot(deltaX, deltaY) < DRAG_AXIS_DISTANCE_PX) {
+    return null;
+  }
+
+  return Math.abs(deltaY) > Math.abs(deltaX) ? "y" : "x";
+};
+
 export const getTouchDistance = (
   first: TouchPoint,
   second: TouchPoint

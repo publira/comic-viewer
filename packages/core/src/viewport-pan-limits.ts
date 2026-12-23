@@ -30,6 +30,27 @@ const clipsOverflow = (element: Element): boolean => {
   );
 };
 
+/** Whether `target` lies in an element of the viewport that scrolls by itself. */
+export const isInsideScroller = (
+  target: EventTarget | null,
+  viewport: Element
+): boolean => {
+  let element = target instanceof Element ? target : null;
+
+  while (element !== null && element !== viewport) {
+    if (
+      element.scrollHeight > element.clientHeight &&
+      ["auto", "scroll"].includes(getComputedStyle(element).overflowY)
+    ) {
+      return true;
+    }
+
+    element = element.parentElement;
+  }
+
+  return false;
+};
+
 /** Collects the boxes a page draws, on screen as they are now. */
 const collectPageRects = (element: Element): DOMRect[] => {
   const rect = element.getBoundingClientRect();
@@ -112,6 +133,10 @@ export const getViewportPanLimits = (
     minY: Math.min(0, halfHeight - bounds.bottom * scale),
   };
 };
+
+/** Whether the pages reach past the viewport vertically by a visible amount. */
+export const hasVerticalTravel = ({ maxY, minY }: PanLimits): boolean =>
+  maxY - minY >= 1;
 
 /** Holds a pan offset within `limits`. */
 export const clampPan = (

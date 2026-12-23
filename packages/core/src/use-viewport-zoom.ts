@@ -16,8 +16,14 @@ import {
   useViewportZoomStore,
 } from "./viewer-zoom";
 import type { ZoomFocalPoint } from "./viewer-zoom";
-import { clampPan, getViewportPanLimits } from "./viewport-pan-limits";
 import {
+  clampPan,
+  getViewportPanLimits,
+  hasVerticalTravel,
+  isInsideScroller,
+} from "./viewport-pan-limits";
+import {
+  getDragAxis,
   getTouchCenter,
   getTouchDistance,
   getTouchPair,
@@ -26,10 +32,35 @@ import type { TouchInput } from "./viewport-touch";
 
 const DOUBLE_TAP_DELAY_MS = 300;
 const DOUBLE_TAP_DISTANCE_PX = 24;
+const WHEEL_LINE_HEIGHT_PX = 16;
+
+const getWheelDistance = (event: WheelEvent, pageHeight: number): number => {
+  switch (event.deltaMode) {
+    case WheelEvent.DOM_DELTA_LINE: {
+      return event.deltaY * WHEEL_LINE_HEIGHT_PX;
+    }
+
+    case WheelEvent.DOM_DELTA_PAGE: {
+      return event.deltaY * pageHeight;
+    }
+
+    default: {
+      return event.deltaY;
+    }
+  }
+};
+
+/**
+ * The axis a pan follows: both at once on a freely pannable page, otherwise the
+ * one its drag set out along, or `null` before it has.
+ */
+type PanAxis = "both" | "x" | "y" | null;
 
 interface UseViewportZoomOptions {
   containerRef: RefObject<HTMLDivElement | null>;
   currentIndex: number;
+  /** The spread in the current slot of the rail, which a turn moves away. */
+  displayedIndex: number;
   isDoubleTapEnabled: boolean;
   pageFitMode: PageFitMode;
   setPageFitMode: (mode: PageFitMode) => void;
@@ -48,10 +79,16 @@ export interface UseViewportZoomResult {
   didPanRef: RefObject<boolean>;
   endPan: (pointerId: number | "touch") => void;
   endPinch: () => void;
+  getPanAxis: () => PanAxis;
+  /** Whether a drag in any direction pans, leaving none to turn the page. */
   isPannable: boolean;
   isPanning: boolean;
   isPinching: () => boolean;
-  isTouchPanning: () => boolean;
+  /**
+   * Whether a page fitted to the width is taller than the viewport, so that a
+   * vertical drag pans it while a horizontal one still turns the page.
+   */
+  isVerticallyPannable: boolean;
   movePan: (
     pointerId: number | "touch",
     clientX: number,
@@ -72,18 +109,21 @@ export interface UseViewportZoomResult {
 export const useViewportZoom = ({
   containerRef,
   currentIndex,
+  displayedIndex,
   isDoubleTapEnabled,
   pageFitMode,
   setPageFitMode,
   viewMode,
 }: UseViewportZoomOptions): UseViewportZoomResult => {
   const panStateRef = useRef<{
+    axis: PanAxis;
     pointerId: number | "touch" | null;
     startPanX: number;
     startPanY: number;
     startX: number;
     startY: number;
   }>({
+    axis: null,
     pointerId: null,
     startPanX: 0,
     startPanY: 0,
@@ -114,14 +154,21 @@ export const useViewportZoom = ({
   const panKey = getViewportZoomKey(currentIndex, pageFitMode);
   const isCurrentZoom = zoom.key === panKey;
 
-  const activePan = isCurrentZoom
+  // A turn leaves the spread sliding away where it was panned to.
+  const isDisplayedZoom =
+    zoom.key === getViewportZoomKey(displayedIndex, pageFitMode);
+
+  const activePan = isDisplayedZoom
     ? { x: zoom.panX, y: zoom.panY }
     : { x: 0, y: 0 };
 
-  const activeZoom = { scale: isCurrentZoom ? zoom.scale : 1 };
+  const activeZoom = { scale: isDisplayedZoom ? zoom.scale : 1 };
+  const currentScale = isCurrentZoom ? zoom.scale : 1;
   // Actual-size can exceed the viewport. A pinch may also zoom any fit mode
   // beyond its initial size. Fit-to-width remains swipeable after a double tap.
-  const isPannable = pageFitMode === "actual" || activeZoom.scale > 1;
+  const isPannable = pageFitMode === "actual" || currentScale > 1;
+  const [hasVerticalOverflow, setHasVerticalOverflow] = useState(false);
+  const isVerticallyPannable = pageFitMode === "width" && hasVerticalOverflow;
 
   const getPanLimits = useCallback(
     (scale: number) => getViewportPanLimits(containerRef.current, scale),
@@ -231,23 +278,123 @@ export const useViewportZoom = ({
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- The view mode is read from the layout it leaves, not from the variable.
   }, [containerRef, getPanLimits, panKey, setZoom, viewMode]);
 
+  const measureOverflow = useCallback((): void => {
+    // oxlint-disable-next-line react/set-state-in-effect -- The overflow is only known once the pages are laid out.
+    setHasVerticalOverflow(
+      pageFitMode === "width" && hasVerticalTravel(getPanLimits(currentScale))
+    );
+  }, [currentScale, getPanLimits, pageFitMode]);
+
+  // Page turns and image loads both render the viewport again, and either can
+  // change how tall the pages are.
+  useLayoutEffect(measureOverflow);
+
+  useEffect(() => {
+    const viewport = containerRef.current;
+
+    if (viewport === null) {
+      return;
+    }
+
+    const observer = new ResizeObserver(measureOverflow);
+    observer.observe(viewport);
+    // An image of a custom page loads without rendering the viewport, and its
+    // load event only reaches the viewport while capturing.
+    viewport.addEventListener("load", measureOverflow, true);
+
+    return () => {
+      observer.disconnect();
+      viewport.removeEventListener("load", measureOverflow, true);
+    };
+  }, [containerRef, measureOverflow]);
+
+  // React listens for wheel events passively, which cannot hold the document.
+  useEffect(() => {
+    const viewport = containerRef.current;
+
+    if (viewport === null || !isVerticallyPannable) {
+      return;
+    }
+
+    const onWheel = (event: WheelEvent): void => {
+      const isVerticalScroll =
+        !event.ctrlKey && Math.abs(event.deltaY) > Math.abs(event.deltaX);
+
+      if (
+        event.defaultPrevented ||
+        !isVerticalScroll ||
+        currentIndex !== displayedIndex ||
+        isInsideScroller(event.target, viewport)
+      ) {
+        return;
+      }
+
+      const limits = getPanLimits(currentScale);
+      const distance = getWheelDistance(event, viewport.clientHeight);
+
+      // At the edge of the page the wheel goes on to scroll the document.
+      if (
+        clampPan(activePan.x, activePan.y - distance, limits).panY ===
+        activePan.y
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      setZoom((current) => {
+        const base = current.key === panKey ? current : RESTING_VIEWPORT_ZOOM;
+
+        return {
+          ...clampPan(base.panX, base.panY - distance, limits),
+          key: panKey,
+          scale: base.scale,
+        };
+      });
+    };
+
+    // oxlint-disable-next-line github/require-passive-events -- Panning has to keep the document from scrolling.
+    viewport.addEventListener("wheel", onWheel, { passive: false });
+
+    return () => {
+      viewport.removeEventListener("wheel", onWheel);
+    };
+  }, [
+    activePan.x,
+    activePan.y,
+    containerRef,
+    currentIndex,
+    currentScale,
+    displayedIndex,
+    getPanLimits,
+    isVerticallyPannable,
+    panKey,
+    setZoom,
+  ]);
+
   const beginPan = useCallback(
     (pointerId: number | "touch", clientX: number, clientY: number): void => {
-      if (!isPannable || panStateRef.current.pointerId !== null) {
+      if (
+        !(isPannable || isVerticallyPannable) ||
+        panStateRef.current.pointerId !== null
+      ) {
         return;
       }
 
       didPanRef.current = false;
       panStateRef.current = {
         pointerId,
+        axis: isPannable ? "both" : null,
         startPanX: activePan.x,
         startPanY: activePan.y,
         startX: clientX,
         startY: clientY,
       };
-      setPanningKey(panKey);
+
+      if (isPannable) {
+        setPanningKey(panKey);
+      }
     },
-    [activePan.x, activePan.y, isPannable, panKey]
+    [activePan.x, activePan.y, isPannable, isVerticallyPannable, panKey]
   );
 
   const movePan = useCallback(
@@ -265,19 +412,31 @@ export const useViewportZoom = ({
       const deltaX = clientX - panState.startX;
       const deltaY = clientY - panState.startY;
 
+      if (panState.axis === null) {
+        panState.axis = getDragAxis(deltaX, deltaY);
+
+        if (panState.axis === "y") {
+          setPanningKey(panKey);
+        }
+      }
+
+      if (panState.axis === null || panState.axis === "x") {
+        return false;
+      }
+
       if (Math.abs(deltaX) > 2 || Math.abs(deltaY) > 2) {
         didPanRef.current = true;
       }
 
       updateZoom(
-        panState.startPanX + deltaX,
+        panState.startPanX + (panState.axis === "both" ? deltaX : 0),
         panState.startPanY + deltaY,
-        activeZoom.scale
+        currentScale
       );
 
       return true;
     },
-    [activeZoom.scale, updateZoom]
+    [currentScale, panKey, updateZoom]
   );
 
   const endPan = useCallback((pointerId: number | "touch"): void => {
@@ -346,7 +505,7 @@ export const useViewportZoom = ({
         startCenterY: center.y,
         startPanX: activePan.x,
         startPanY: activePan.y,
-        startScale: activeZoom.scale,
+        startScale: currentScale,
         startDistance,
       };
       panStateRef.current.pointerId = null;
@@ -354,7 +513,7 @@ export const useViewportZoom = ({
 
       return true;
     },
-    [activePan.x, activePan.y, activeZoom.scale, panKey]
+    [activePan.x, activePan.y, currentScale, panKey]
   );
 
   const movePinch = useCallback(
@@ -406,12 +565,9 @@ export const useViewportZoom = ({
     setPanningKey(null);
   }, []);
 
-  const isPinching = useCallback(() => pinchStateRef.current !== null, []);
+  const getPanAxis = useCallback(() => panStateRef.current.axis, []);
 
-  const isTouchPanning = useCallback(
-    () => panStateRef.current.pointerId === "touch",
-    []
-  );
+  const isPinching = useCallback(() => pinchStateRef.current !== null, []);
 
   return {
     isPanning: panningKey === panKey,
@@ -422,9 +578,10 @@ export const useViewportZoom = ({
     didPanRef,
     endPan,
     endPinch,
+    getPanAxis,
     isPannable,
     isPinching,
-    isTouchPanning,
+    isVerticallyPannable,
     movePan,
     movePinch,
     registerTap,

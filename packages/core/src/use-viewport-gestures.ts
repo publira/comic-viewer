@@ -11,6 +11,7 @@ import { getSwipeTargetIndex } from "./use-viewport-layout";
 import { useViewportZoom } from "./use-viewport-zoom";
 import type { UseViewportZoomResult } from "./use-viewport-zoom";
 import type { PageFitMode, ViewMode } from "./viewer-context";
+import { isInsideScroller } from "./viewport-pan-limits";
 import { getFirstTouch } from "./viewport-touch";
 import type { TouchInput } from "./viewport-touch";
 
@@ -109,11 +110,13 @@ interface UseViewportGesturesOptions {
 /** The zoom state the gestures pass on from useViewportZoom. */
 type ViewportZoomGestureState = Pick<
   UseViewportZoomResult,
-  "activePan" | "activeZoom" | "isPannable" | "isPanning"
+  "activePan" | "activeZoom" | "isPanning"
 >;
 
 interface UseViewportGesturesResult extends ViewportZoomGestureState {
   isDragging: boolean;
+  /** Whether a drag pans the page, in any direction or only vertically. */
+  isPannable: boolean;
   viewportProps: DOMAttributes<HTMLDivElement>;
 }
 
@@ -156,10 +159,13 @@ export const useViewportGestures = ({
     currentX: number;
     currentY: number;
     active: boolean;
+    /** Whether a vertical drag pans, so that only a horizontal one swipes. */
+    sharesPan: boolean;
   }>({
     active: false,
     currentX: 0,
     currentY: 0,
+    sharesPan: false,
     startX: 0,
     startY: 0,
   });
@@ -174,21 +180,33 @@ export const useViewportGestures = ({
     didPanRef,
     endPan,
     endPinch,
+    getPanAxis,
     isPannable,
     isPanning,
     isPinching,
-    isTouchPanning,
+    isVerticallyPannable,
     movePan,
     movePinch,
     registerTap,
   } = useViewportZoom({
     containerRef,
     currentIndex,
+    displayedIndex,
     isDoubleTapEnabled,
     pageFitMode,
     setPageFitMode,
     viewMode,
   });
+
+  // A page that scrolls by itself or holds a control keeps a vertical drag.
+  const canPanVerticallyFrom = useCallback(
+    (target: EventTarget | null): boolean =>
+      isVerticallyPannable &&
+      containerRef.current !== null &&
+      !isInteractiveTarget(target) &&
+      !isInsideScroller(target, containerRef.current),
+    [containerRef, isVerticallyPannable]
+  );
 
   const goByHorizontalDirection = useCallback(
     (direction: "left" | "right"): void => {
@@ -261,19 +279,27 @@ export const useViewportGestures = ({
         return;
       }
 
+      const sharesPan = canPanVerticallyFrom(target);
+
+      if (sharesPan) {
+        beginPan("touch", touch.clientX, touch.clientY);
+      }
+
       // A disabled swipe is still tracked, so that a drag is never taken for a tap.
       touchStateRef.current = {
+        sharesPan,
         active: true,
         currentX: touch.clientX,
         currentY: touch.clientY,
         startX: touch.clientX,
         startY: touch.clientY,
       };
-      setIsDragging(isSwipeEnabled && usesPageRail);
+      setIsDragging(isSwipeEnabled && usesPageRail && !sharesPan);
     },
     [
       beginPan,
       beginPinch,
+      canPanVerticallyFrom,
       isPannable,
       isSwipeEnabled,
       isTransitioning,
@@ -294,11 +320,27 @@ export const useViewportGestures = ({
       }
 
       if (movePan("touch", touch.clientX, touch.clientY)) {
+        touchStateRef.current.active = false;
+
         return;
       }
 
       if (!touchStateRef.current.active) {
         return;
+      }
+
+      if (touchStateRef.current.sharesPan) {
+        const axis = getPanAxis();
+
+        if (axis === "y") {
+          touchStateRef.current.active = false;
+        }
+
+        if (axis !== "x") {
+          return;
+        }
+
+        setIsDragging(isSwipeEnabled && usesPageRail);
       }
 
       touchStateRef.current.currentX = touch.clientX;
@@ -318,6 +360,7 @@ export const useViewportGestures = ({
     },
     [
       containerRef,
+      getPanAxis,
       isSwipeEnabled,
       movePan,
       movePinch,
@@ -337,16 +380,7 @@ export const useViewportGestures = ({
       const changedTouch =
         changedTouches === undefined ? null : getFirstTouch(changedTouches);
 
-      if (isTouchPanning()) {
-        const wasPanned = didPanRef.current;
-        endPan("touch");
-
-        if (!wasPanned && changedTouch !== null) {
-          registerTap(changedTouch.clientX, changedTouch.clientY);
-        }
-
-        return;
-      }
+      endPan("touch");
 
       if (!touchStateRef.current.active) {
         if (!didPanRef.current && changedTouch !== null) {
@@ -420,7 +454,6 @@ export const useViewportGestures = ({
       goByHorizontalDirection,
       isPinching,
       isSwipeEnabled,
-      isTouchPanning,
       maxIndex,
       minIndex,
       pages,
@@ -439,11 +472,7 @@ export const useViewportGestures = ({
       return;
     }
 
-    if (isTouchPanning()) {
-      endPan("touch");
-
-      return;
-    }
+    endPan("touch");
 
     if (!touchStateRef.current.active) {
       return;
@@ -452,7 +481,7 @@ export const useViewportGestures = ({
     touchStateRef.current.active = false;
     setDragOffset(0);
     setIsDragging(false);
-  }, [endPan, endPinch, isPinching, isTouchPanning, setDragOffset]);
+  }, [endPan, endPinch, isPinching, setDragOffset]);
 
   const handleViewportClick = (event: MouseEvent<HTMLDivElement>): void => {
     if (didPanRef.current) {
@@ -518,11 +547,13 @@ export const useViewportGestures = ({
       endPan(event.pointerId);
     },
     onPointerDown: (event) => {
-      if (
-        !isPannable ||
-        !event.isPrimary ||
-        (event.pointerType === "mouse" && event.button !== 0)
-      ) {
+      const isPrimaryPress =
+        event.isPrimary &&
+        (event.pointerType !== "mouse" || event.button === 0);
+
+      const canPan = isPannable || canPanVerticallyFrom(event.target);
+
+      if (isTransitioning || !isPrimaryPress || !canPan) {
         return;
       }
 
@@ -571,8 +602,8 @@ export const useViewportGestures = ({
     activePan,
     activeZoom,
     isDragging,
-    isPannable,
     isPanning,
     viewportProps,
+    isPannable: isPannable || isVerticallyPannable,
   };
 };
