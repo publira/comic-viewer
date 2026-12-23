@@ -59,9 +59,11 @@ describe(useViewportGestures, () => {
     renderViewport({ initialIndex: 1, initialReadingDirection: "ltr" });
 
     pressViewportKey("ArrowRight");
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("2");
 
     pressViewportKey("ArrowLeft");
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("1");
   });
 
@@ -69,9 +71,11 @@ describe(useViewportGestures, () => {
     renderViewport({ initialIndex: 1, initialReadingDirection: "rtl" });
 
     pressViewportKey("ArrowRight");
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("0");
 
     pressViewportKey("ArrowLeft");
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("1");
   });
 
@@ -105,6 +109,7 @@ describe(useViewportGestures, () => {
     });
 
     const [first, second] = screen.getAllByTestId("current-index");
+
     expect(first).toHaveTextContent("2");
     expect(second).toHaveTextContent("1");
   });
@@ -121,6 +126,7 @@ describe(useViewportGestures, () => {
 
     // The viewport handles its own key once, without the global listener.
     pressViewportKey("ArrowLeft");
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("1");
   });
 
@@ -195,6 +201,7 @@ describe(useViewportGestures, () => {
     }
 
     viewport.focus();
+
     expect(fireEvent.keyDown(viewport, { key: "ArrowRight" })).toBeFalsy();
     expect(screen.getByTestId("current-index")).toHaveTextContent("2");
   });
@@ -215,9 +222,11 @@ describe(useViewportGestures, () => {
 
     setViewportRect(viewport);
     fireEvent.click(viewport, { clientX: 95 });
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("2");
 
     fireEvent.click(viewport, { clientX: 5 });
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("1");
   });
 
@@ -237,9 +246,11 @@ describe(useViewportGestures, () => {
 
     setViewportRect(viewport);
     fireEvent.click(viewport, { clientX: 5 });
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("2");
 
     fireEvent.click(viewport, { clientX: 95 });
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("1");
   });
 
@@ -310,6 +321,7 @@ describe(useViewportGestures, () => {
     fireEvent.touchEnd(viewport);
 
     expect(screen.getByTestId("current-index")).toHaveTextContent("2");
+
     // The page slides onto the next spread before it takes another swipe.
     await waitFor(() => {
       expect(viewport).toHaveAttribute("data-transition-state", "idle");
@@ -349,6 +361,7 @@ describe(useViewportGestures, () => {
     fireEvent.touchEnd(viewport);
 
     expect(screen.getByTestId("current-index")).toHaveTextContent("0");
+
     // The page slides onto the next spread before it takes another swipe.
     await waitFor(() => {
       expect(viewport).toHaveAttribute("data-transition-state", "idle");
@@ -433,6 +446,7 @@ describe(useViewportGestures, () => {
 
     fireEvent.touchStart(viewport, { touches: [{ clientX: 200 }] });
     fireEvent.touchMove(viewport, { touches: [{ clientX: 120 }] });
+
     expect(track).toHaveStyle("--pcv-drag-offset: -80px");
 
     rerender(
@@ -540,6 +554,7 @@ describe(useViewportGestures, () => {
     const { navigation, viewport } = getControlElements(container);
 
     viewport.focus();
+
     expect(fireEvent.keyDown(viewport, { key: "Enter" })).toBeFalsy();
     expect(navigation).toHaveAttribute("aria-hidden", "false");
 

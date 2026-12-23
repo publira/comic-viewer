@@ -427,6 +427,7 @@ describe("useViewportImages with srcset", () => {
     await waitFor(() => {
       expect(fetchedUrls).toStrictEqual(["page0@800w.png", "page0@1600w.png"]);
     });
+
     // The page stays drawn and loaded, so a template shows no spinner.
     expect(getHeldImage(result)).toBe(smallImage);
     expect(result.current.loadStates.get("0:page0.png")?.status).toBe("loaded");
@@ -436,6 +437,7 @@ describe("useViewportImages with srcset", () => {
     await waitFor(() => {
       expect(getHeldImage(result)).not.toBe(smallImage);
     });
+
     expect(smallImage.close).toHaveBeenCalledOnce();
   });
 
@@ -457,6 +459,7 @@ describe("useViewportImages with srcset", () => {
         "loaded"
       );
     });
+
     expect(getHeldImage(result)).toBe(largeImage);
     expect(fetchedUrls).toStrictEqual(["page0@1600w.png"]);
   });
@@ -481,11 +484,13 @@ describe("useViewportImages with srcset", () => {
     await waitFor(() => {
       expect(onPageLoadError).toHaveBeenCalledOnce();
     });
+
     expect(getHeldImage(result)).toBe(smallImage);
     expect(result.current.loadStates.get("0:page0.png")?.status).toBe("loaded");
 
     // The candidate that failed is not asked for again on every render.
     resize(750);
+
     expect(fetchedUrls).toStrictEqual(["page0@400w.png", "page0@800w.png"]);
   });
 
@@ -522,6 +527,7 @@ describe("useViewportImages with srcset", () => {
     await waitFor(() => {
       expect(lateBitmap.close).toHaveBeenCalledOnce();
     });
+
     expect(result.current.images.get("0:page0.png")).toMatchObject({
       placeholder: false,
     });
@@ -675,6 +681,7 @@ describe("useViewportImages decoding at the drawn size", () => {
     await waitFor(() => {
       expect(getHeldImage(result)).toMatchObject({ width: 1200 });
     });
+
     expect(fetchedUrls).toStrictEqual(["page0.png"]);
     expect(decode).toHaveBeenLastCalledWith(expect.any(Blob), {
       resizeQuality: "high",
@@ -722,10 +729,12 @@ describe("useViewportImages decoding at the drawn size", () => {
     await waitFor(() => {
       expect(getHeldImage(result)).toMatchObject({ width: 1000 });
     });
+
     expect(decode).toHaveBeenLastCalledWith(expect.any(Blob));
 
     resize(1600);
     await settle();
+
     expect(decode).toHaveBeenCalledTimes(2);
     expect(fetchedUrls).toStrictEqual(["page0.png"]);
   });
@@ -743,6 +752,7 @@ describe("useViewportImages decoding at the drawn size", () => {
     await waitFor(() => {
       expect(getHeldImage(result)).toMatchObject({ width: 1200 });
     });
+
     expect(fetchedUrls).toStrictEqual(["page0@800w.png", "page0@1600w.png"]);
     expect(decode).toHaveBeenCalledTimes(2);
   });
@@ -768,6 +778,7 @@ describe("useViewportImages decoding at the drawn size", () => {
     await waitFor(() => {
       expect(onPageLoadError).toHaveBeenCalledOnce();
     });
+
     expect(onPageLoadError.mock.calls[0]?.[0]).toMatchObject({
       stage: "decode",
     });
@@ -776,6 +787,7 @@ describe("useViewportImages decoding at the drawn size", () => {
 
     resize(1300);
     await settle();
+
     expect(decode).toHaveBeenCalledTimes(2);
   });
 });

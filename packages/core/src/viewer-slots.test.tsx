@@ -178,6 +178,7 @@ describe("viewer slot pages", () => {
 
     // The end page is the last one the reader can reach.
     pressViewportKey("ArrowLeft");
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("4");
   });
 
@@ -185,6 +186,7 @@ describe("viewer slot pages", () => {
     renderSlotViewer();
 
     pressViewportKey("ArrowRight");
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("-1");
   });
 
@@ -194,6 +196,7 @@ describe("viewer slot pages", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Start page");
 
     pressViewportKey("ArrowLeft");
+
     expect(screen.getByRole("status")).toHaveTextContent("Page 1 of 4");
   });
 
@@ -400,16 +403,19 @@ describe("viewer slot pages", () => {
     // The start pages take the indexes below the page list in the order they
     // are written, so the reading order runs -3, -2, -1, and then page 1.
     pressViewportKey("ArrowLeft");
+
     expect(
       withinCurrentPageSet().getByText("Publisher card")
     ).toBeInTheDocument();
 
     pressViewportKey("ArrowLeft");
+
     expect(
       withinCurrentPageSet().getByText("Chapter title")
     ).toBeInTheDocument();
 
     pressViewportKey("ArrowLeft");
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("0");
     expect(withinCurrentPageSet().getByTestId("p1")).toBeInTheDocument();
   });
@@ -420,14 +426,17 @@ describe("viewer slot pages", () => {
     // The end pages take the indexes above the page list in the order they are
     // written, so the reading order runs 4, 5, and then 6.
     pressViewportKey("ArrowLeft");
+
     expect(
       withinCurrentPageSet().getByText("Next chapter")
     ).toBeInTheDocument();
 
     pressViewportKey("ArrowLeft");
+
     expect(withinCurrentPageSet().getByText("Afterword")).toBeInTheDocument();
 
     pressViewportKey("ArrowLeft");
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("6");
     expect(
       withinCurrentPageSet().getByText("Recommendations")
@@ -435,6 +444,7 @@ describe("viewer slot pages", () => {
 
     // The last end page is the last one the reader can reach.
     pressViewportKey("ArrowLeft");
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("6");
   });
 
@@ -444,9 +454,11 @@ describe("viewer slot pages", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Start page 1 of 3");
 
     pressViewportKey("ArrowLeft");
+
     expect(screen.getByRole("status")).toHaveTextContent("Start page 2 of 3");
 
     pressViewportKey("ArrowRight");
+
     expect(screen.getByRole("status")).toHaveTextContent("Start page 1 of 3");
   });
 
@@ -494,6 +506,7 @@ describe("viewer slot pages", () => {
     ).toBeInTheDocument();
 
     pressViewportKey("ArrowLeft");
+
     expect(getCurrentPageSet(container)).toHaveAttribute(
       "data-page-count",
       "1"
@@ -523,6 +536,7 @@ describe("viewer slot pages", () => {
 
     // The spread that follows holds the first two pages of the document.
     pressViewportKey("ArrowLeft");
+
     expect(withinCurrentPageSet().getByTestId("p1")).toBeInTheDocument();
     expect(withinCurrentPageSet().getByTestId("p2")).toBeInTheDocument();
   });
@@ -539,6 +553,7 @@ describe("viewer slot pages", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Start page 1 of 3");
 
     pressViewportKey("ArrowLeft");
+
     expect(screen.getByRole("status")).toHaveTextContent(
       "Start pages 2-3 of 3"
     );
@@ -565,6 +580,7 @@ describe("viewer slot pages", () => {
     ).toBeInTheDocument();
 
     pressViewportKey("ArrowLeft");
+
     expect(withinCurrentPageSet().getByText("Afterword")).toBeInTheDocument();
     expect(getCurrentPageSet(container)).toHaveAttribute(
       "data-page-count",
@@ -609,11 +625,13 @@ describe("viewer slot pages", () => {
         initialReadingDirection === "rtl" ? "ArrowLeft" : "ArrowRight";
 
       pressViewportKey(forwardKey);
+
       expect(
         withinCurrentPageSet().getByText("Next chapter")
       ).toBeInTheDocument();
 
       pressViewportKey(forwardKey);
+
       expect(withinCurrentPageSet().getByText("Afterword")).toBeInTheDocument();
     }
   );
@@ -652,12 +670,14 @@ describe("viewer slot pages", () => {
     act(() => {
       MockResizeObserver.trigger(600);
     });
+
     expect(withinCurrentPageSet().queryByRole("button")).toBeNull();
     expect(screen.getByText("Next chapter pressed 1")).toBeInTheDocument();
 
     act(() => {
       MockResizeObserver.trigger(1024);
     });
+
     expect(withinCurrentPageSet().getByRole("button")).toHaveTextContent(
       "Next chapter pressed 1"
     );
@@ -673,9 +693,11 @@ describe("viewer slot pages", () => {
     fireEvent.click(withinCurrentPageSet().getByRole("button"));
 
     pressViewportKey("ArrowRight");
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("3");
 
     pressViewportKey("ArrowLeft");
+
     expect(withinCurrentPageSet().getByRole("button")).toHaveTextContent(
       "Next chapter pressed 1"
     );
@@ -697,6 +719,7 @@ describe("viewer slot pages", () => {
     fireEvent.click(withinCurrentPageSet().getByRole("button"));
 
     pressViewportKey("ArrowRight");
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("4");
     expect(
       withinCurrentPageSet().getByText("Afterword pressed 1")
@@ -724,6 +747,7 @@ describe("viewer slot pages", () => {
     act(() => {
       MockResizeObserver.trigger(600);
     });
+
     expect(
       withinCurrentPageSet().getByText("Next chapter pressed 1")
     ).toBeInTheDocument();
@@ -742,12 +766,14 @@ describe("viewer slot pages", () => {
     pressViewportKey("ArrowLeft");
     fireEvent.click(withinCurrentPageSet().getByRole("button"));
     pressViewportKey("ArrowRight");
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("4");
 
     // Double pages bring both end pages into the spread on screen.
     act(() => {
       MockResizeObserver.trigger(1024);
     });
+
     expect(
       withinCurrentPageSet().getByText("Next chapter pressed 1")
     ).toBeInTheDocument();

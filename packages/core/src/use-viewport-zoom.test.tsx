@@ -125,6 +125,7 @@ describe(useViewportZoom, () => {
     expect(pageSet).toHaveStyle("--pcv-pan-y: -150px");
 
     fireEvent.pointerUp(viewport, { pointerId: 1 });
+
     expect(viewport).not.toHaveAttribute("data-panning");
   });
 
@@ -221,6 +222,7 @@ describe(useViewportZoom, () => {
       changedTouches: [{ clientX: 70, clientY: 100 }],
       touches: [{ clientX: 270, clientY: 100 }],
     });
+
     expect(viewport).not.toHaveAttribute("data-panning");
   });
 
@@ -264,6 +266,7 @@ describe(useViewportZoom, () => {
 
     setViewportRect(viewport);
     fireEvent.click(viewport, { clientX: 95 });
+
     expect(screen.getByTestId("current-index")).toHaveTextContent("0");
   });
 });

@@ -173,8 +173,10 @@ describe(readImageSize, () => {
         ])
       )
     ).toStrictEqual({ height: 1800, width: 1200 });
+
     // Fourteen bits each for the width and the height, both less one.
     const lossless = 1199 + 1799 * 0x40_00;
+
     expect(
       readImageSize(riff("VP8L", [0x2f, ...uint32(lossless, true)]))
     ).toStrictEqual({ height: 1800, width: 1200 });

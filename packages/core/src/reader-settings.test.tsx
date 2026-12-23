@@ -68,6 +68,7 @@ describe(ViewModeToggle, () => {
     renderSettings(<ViewModeToggle />, { initialViewMode: "double" });
 
     const toggle = screen.getByRole("button", { name: "Double-page view" });
+
     expect(toggle).toHaveAttribute("aria-pressed", "true");
     expect(toggle).toHaveAttribute("data-view-mode", "double");
     expect(toggle).toHaveTextContent("Double page");
