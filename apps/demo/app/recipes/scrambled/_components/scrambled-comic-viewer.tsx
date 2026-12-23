@@ -4,7 +4,7 @@ import * as ComicViewer from "@publira/comic-viewer";
 import { memo, useCallback, useEffect, useMemo } from "react";
 import type { CSSProperties } from "react";
 
-import { getTileStyles } from "#components/scrambled-tiles";
+import { getTileGrid, getTilePlacements } from "#components/scrambled-tiles";
 import type { ScrambledPage } from "#components/scrambled-tiles";
 import { useScrambledImages } from "#components/use-scrambled-images";
 import type { ScrambledImageStatus } from "#components/use-scrambled-images";
@@ -15,17 +15,33 @@ import styles from "../page.module.css";
 type PageStyle = CSSProperties & Record<`--${string}`, number>;
 
 /**
- * Lays the tiles of a page out where they belong. Each one is an element that
- * shows its own part of the shared atlas, so the readable page exists only as
- * the browser composites them. The memo keeps the tiles out of the renders a
- * swipe, a pan, and a pinch go through on every move.
+ * Lays the tiles of a page out where they belong. Each one is a nested `svg`
+ * that shows its own part of the shared atlas, so the readable page exists only
+ * as the browser composites them. All of them are placed in whole page pixels
+ * and scaled together. Elements sized in percentages would be rounded to the
+ * device pixels one by one, and the artwork would step where two tiles meet.
+ * The memo keeps the tiles out of the renders a swipe, a pan, and a pinch go
+ * through on every move.
  */
-const PageTiles = memo(({ page }: { page: ScrambledPage }) =>
-  getTileStyles(page).map((style, tile) => (
-    // oxlint-disable-next-line react/no-array-index-key -- The position of a tile is its identity.
-    <div className={styles.tile} key={tile} style={style} />
-  ))
-);
+const PageTiles = memo(({ page }: { page: ScrambledPage }) => {
+  const { atlasHeight, atlasWidth } = getTileGrid(page);
+
+  return getTilePlacements(page).map(
+    ({ atlasLeft, atlasTop, height, left, top, width }) => (
+      <svg
+        aria-hidden="true"
+        height={height}
+        key={`${left}-${top}`}
+        viewBox={`${atlasLeft} ${atlasTop} ${width} ${height}`}
+        width={width}
+        x={left}
+        y={top}
+      >
+        <image height={atlasHeight} href={page.src} width={atlasWidth} />
+      </svg>
+    )
+  );
+});
 
 PageTiles.displayName = "PageTiles";
 
@@ -52,15 +68,16 @@ const ScrambledPageView = ({
   return (
     <ComicViewer.ViewportPage className={styles.pageFrame}>
       <div className={styles.page} data-page-status={status} style={pageStyle}>
-        <div
+        <svg
           aria-busy={status === "loading" || undefined}
           aria-label={page.title}
           className={styles.tiles}
-          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- An `img` element would need the readable page as its source.
+          preserveAspectRatio="none"
           role="img"
+          viewBox={`0 0 ${page.width} ${page.height}`}
         >
           {status === "loaded" && <PageTiles page={page} />}
-        </div>
+        </svg>
         {status === "error" && (
           <div className={styles.pageError} role="alert">
             <p>{page.title} could not be loaded.</p>

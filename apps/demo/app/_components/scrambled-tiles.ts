@@ -1,5 +1,4 @@
 import type { PageMetadata } from "@publira/comic-viewer";
-import type { CSSProperties } from "react";
 
 /**
  * A page delivered as an atlas of shuffled tiles. `src` names the atlas, never
@@ -30,10 +29,11 @@ export const CELL_SIZE = TILE_SIZE + TILE_BLEED * 2;
 
 /**
  * How far a tile on screen reaches over each of its neighbours, in page pixels.
- * Both show the same artwork there, so the overlap is invisible, and no gap
- * opens where a tile edge falls between two device pixels.
+ * Both show the same artwork there, so the overlap is invisible, and nothing
+ * shines through where a tile edge falls between two device pixels. For the
+ * same reason, the outermost tiles reach past the page, which clips them.
  */
-const TILE_OVERLAP = 2;
+export const TILE_OVERLAP = 2;
 
 export interface TileGrid {
   atlasHeight: number;
@@ -106,45 +106,17 @@ export const getTilePlacements = (
   return getTileCells(page.seed, columns * rows).map((cell, tile) => {
     const tileLeft = (tile % columns) * TILE_SIZE;
     const tileTop = Math.floor(tile / columns) * TILE_SIZE;
-    // The overlap stops at the edges of the page, so a tile never leaves it.
-    const left = Math.max(0, tileLeft - TILE_OVERLAP);
-    const top = Math.max(0, tileTop - TILE_OVERLAP);
-    const right = Math.min(page.width, tileLeft + TILE_SIZE + TILE_OVERLAP);
-    const bottom = Math.min(page.height, tileTop + TILE_SIZE + TILE_OVERLAP);
+    const right = Math.min(page.width, tileLeft + TILE_SIZE);
+    const bottom = Math.min(page.height, tileTop + TILE_SIZE);
+    const atlasInset = TILE_BLEED - TILE_OVERLAP;
 
     return {
-      left,
-      top,
-      atlasLeft: (cell % columns) * CELL_SIZE + TILE_BLEED + left - tileLeft,
-      atlasTop:
-        Math.floor(cell / columns) * CELL_SIZE + TILE_BLEED + top - tileTop,
-      height: bottom - top,
-      width: right - left,
+      atlasLeft: (cell % columns) * CELL_SIZE + atlasInset,
+      atlasTop: Math.floor(cell / columns) * CELL_SIZE + atlasInset,
+      height: bottom - tileTop + TILE_OVERLAP * 2,
+      left: tileLeft - TILE_OVERLAP,
+      top: tileTop - TILE_OVERLAP,
+      width: right - tileLeft + TILE_OVERLAP * 2,
     };
   });
-};
-
-const toPercentage = (part: number, whole: number): string =>
-  `${(part / whole) * 100}%`;
-
-/**
- * Turns the placements into styles for absolutely positioned elements. Every
- * length is a percentage, so the tiles follow whatever size the page takes.
- */
-export const getTileStyles = (page: ScrambledPage): CSSProperties[] => {
-  const { atlasHeight, atlasWidth } = getTileGrid(page);
-
-  return getTilePlacements(page).map(
-    ({ atlasLeft, atlasTop, height, left, top, width }) => ({
-      backgroundImage: `url("${page.src}")`,
-      // A percentage position lines up the same point of the image and of the
-      // element, so it is a share of the room the element leaves in the atlas.
-      backgroundPosition: `${toPercentage(atlasLeft, atlasWidth - width)} ${toPercentage(atlasTop, atlasHeight - height)}`,
-      backgroundSize: `${toPercentage(atlasWidth, width)} ${toPercentage(atlasHeight, height)}`,
-      height: toPercentage(height, page.height),
-      left: toPercentage(left, page.width),
-      top: toPercentage(top, page.height),
-      width: toPercentage(width, page.width),
-    })
-  );
 };
