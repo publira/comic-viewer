@@ -96,11 +96,13 @@ describe(Toolbar, () => {
       fireEvent.pointerOut(toolbar);
 
       act(() => vi.advanceTimersByTime(10_000));
+
       expect(toolbar).toHaveAttribute("aria-hidden", "false");
 
       fireEvent.pointerUp(window);
 
       act(() => vi.advanceTimersByTime(2000));
+
       expect(toolbar).toHaveAttribute("aria-hidden", "true");
     } finally {
       vi.useRealTimers();
@@ -156,12 +158,15 @@ describe(Toolbar, () => {
       const toolbar = getToolbar(container);
 
       toggleControls();
+
       expect(toolbar).toHaveAttribute("aria-hidden", "false");
 
       toggleControls();
+
       expect(toolbar).toHaveAttribute("aria-hidden", "true");
 
       act(() => vi.advanceTimersByTime(2000));
+
       expect(toolbar).toHaveAttribute("aria-hidden", "true");
     } finally {
       vi.useRealTimers();
@@ -198,6 +203,7 @@ describe(Toolbar, () => {
       fireEvent.pointerOver(toolbar);
 
       act(() => vi.advanceTimersByTime(10_000));
+
       expect(toolbar).toHaveAttribute("aria-hidden", "false");
     } finally {
       vi.useRealTimers();
@@ -223,9 +229,11 @@ describe(Toolbar, () => {
 
       fireEvent.pointerOut(toolbar);
       act(() => vi.advanceTimersByTime(1500));
+
       expect(toolbar).toHaveAttribute("aria-hidden", "false");
 
       act(() => vi.advanceTimersByTime(500));
+
       expect(toolbar).toHaveAttribute("aria-hidden", "true");
     } finally {
       vi.useRealTimers();
@@ -251,6 +259,7 @@ describe(Toolbar, () => {
       fireEvent.focusIn(screen.getByRole("button", { name: "Zoom" }));
 
       act(() => vi.advanceTimersByTime(10_000));
+
       expect(toolbar).toHaveAttribute("aria-hidden", "false");
     } finally {
       vi.useRealTimers();

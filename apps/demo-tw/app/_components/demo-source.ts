@@ -13,7 +13,7 @@ export interface DemoSourceFile {
  * component a demo renders instead of a copy of it kept up to date by hand.
  * The demo pages are rendered on the server, which is where the files are.
  *
- * @param filePath A path inside `app`, such as `features/zoom/_components/zoom-reader.tsx`.
+ * @param filePath - A path inside `app`, such as `features/zoom/_components/zoom-reader.tsx`.
  */
 export const readDemoSource = async (
   filePath: string

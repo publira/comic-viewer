@@ -482,6 +482,7 @@ describe(Viewport, () => {
     await waitFor(() => {
       expect(screen.getByText("Once upon a time")).toBeInTheDocument();
     });
+
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -531,6 +532,7 @@ describe(Viewport, () => {
     await waitFor(() => {
       expect(withinCurrentPageSet().getByText("The end")).toBeInTheDocument();
     });
+
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -1033,6 +1035,7 @@ describe(Viewport, () => {
     });
 
     const items = withinCurrentPageSet().getAllByTestId(/^p/u);
+
     expect(items[0]).toHaveAttribute("data-testid", "p3");
     expect(items[1]).toHaveAttribute("data-testid", "p2");
   });
@@ -1049,6 +1052,7 @@ describe(Viewport, () => {
     });
 
     const items = withinCurrentPageSet().getAllByTestId(/^p/u);
+
     expect(items[0]).toHaveAttribute("data-testid", "p3");
     expect(items[1]).toHaveAttribute("data-testid", "p4");
   });
@@ -1085,6 +1089,7 @@ describe(Viewport, () => {
     });
 
     const items = withinCurrentPageSet().getAllByTestId(/^p/u);
+
     // RTL order: [p2, p1]
     expect(items[0]).toHaveAttribute("data-testid", "p2");
     expect(items[1]).toHaveAttribute("data-testid", "p1");
@@ -1098,6 +1103,7 @@ describe(Viewport, () => {
     });
 
     const items = withinCurrentPageSet().getAllByTestId(/^p/u);
+
     // LTR order: [p1, p2]
     expect(items[0]).toHaveAttribute("data-testid", "p1");
     expect(items[1]).toHaveAttribute("data-testid", "p2");
@@ -1216,12 +1222,14 @@ describe(Viewport, () => {
     act(() => {
       MockResizeObserver.trigger(1024);
     });
+
     expect(withinCurrentPageSet().getByTestId("p2")).toBeInTheDocument();
 
     // back to single
     act(() => {
       MockResizeObserver.trigger(400);
     });
+
     expect(withinCurrentPageSet().queryByTestId("p2")).not.toBeInTheDocument();
   });
 });

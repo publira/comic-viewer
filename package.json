@@ -25,7 +25,7 @@
     "oxlint-plugin-react-doctor": "0.9.23",
     "turbo": "2.11.17",
     "typescript": "7.1.2",
-    "ultracite": "8.3.2"
+    "ultracite": "8.4.0"
   },
   "devEngines": {
     "runtime": {

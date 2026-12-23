@@ -440,6 +440,7 @@ describe("page load state", () => {
     await waitFor(() => {
       expect(fetchedUrls()).toStrictEqual(["page1@400w.png", "page1@800w.png"]);
     });
+
     expect(screen.getByTestId("status")).toHaveTextContent("loaded");
 
     // Each half of a double-page spread is 1000 pixels wide.
@@ -498,6 +499,7 @@ describe("page load state", () => {
 
     // A 400 by 500 rendition of an 800-pixel-wide page is drawn at 800 by 1000.
     const canvas = document.querySelector("canvas");
+
     expect(canvas?.width).toBe(800);
     expect(canvas?.height).toBe(1000);
   });
