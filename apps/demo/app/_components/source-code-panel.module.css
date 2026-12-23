@@ -5,8 +5,15 @@
   background: var(--demo-panel-background);
   font-size: 0.875rem;
 }
-.title {
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.75rem;
   margin-bottom: 0.9rem;
+}
+.title {
+  margin-right: auto;
   color: var(--demo-foreground);
   font-size: 1.15rem;
 }

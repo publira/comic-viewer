@@ -12,6 +12,7 @@ The specs mirror the route groups of the demos, so a demo and its coverage are n
 | `tests/features/*.e2e.ts` | One file per `/features/...` demo, plus `reading-progress.e2e.ts` for the page-progress slider the toolbar carries everywhere. |
 | `tests/recipes/*.e2e.ts` | One file per `/recipes/...` demo. |
 | `tests/plugins.e2e.ts` | Both `/plugins/...` demos. |
+| `tests/source-code.e2e.ts` | The source panel under every demo: its highlighting, scrolling, and copy button. |
 | `tests/navigation.e2e.ts` | The grouped navigation menus, the link across to the counterpart demo, and the redirects from the old flat paths. |
 
 Selectors and page helpers shared between specs live in `helpers/` and are imported through the `#helpers/*` subpath, so a spec reads the same however deeply it is nested.
