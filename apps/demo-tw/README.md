@@ -8,7 +8,7 @@ It is deployed at [demo-tw.comic-viewer.publira.dev](https://demo-tw.comic-viewe
 
 ## Sample code
 
-Every page prints the files its demo is made of, read from this app's own source: the reader of the demo first, then the shared `app/_components/reader.tsx` the parts come from. Nothing is transcribed into a snippet by hand, so what a page shows is what it runs, and no demo has to be read against another one.
+Every page prints the files its demo is made of, read from this app's own source: the reader of the demo first, then the shared `app/_components/reader.tsx` the parts come from. Nothing is transcribed into a snippet by hand, so what a page shows is what it runs, and no demo has to be read against another one. The "Copy code" button above each file copies that same text.
 
 ## Routes
 

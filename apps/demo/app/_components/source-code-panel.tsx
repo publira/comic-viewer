@@ -5,6 +5,8 @@ import type { CodeProps } from "@sugar-high/react/core";
 import { vercel } from "@sugar-high/react/themes";
 import * as typescript from "sugar-high/lang/typescript";
 
+import { CopyCodeButton } from "./copy-code-button";
+
 import styles from "./source-code-panel.module.css";
 
 /** The language configuration `Code` tokenizes with. */
@@ -29,9 +31,12 @@ export const SourceCodePanel = ({
   title = "Source code",
 }: SourceCodePanelProps) => (
   <section className={styles.panel} aria-labelledby="source-code-heading">
-    <h2 id="source-code-heading" className={styles.title}>
-      {title}
-    </h2>
+    <div className={styles.header}>
+      <h2 id="source-code-heading" className={styles.title}>
+        {title}
+      </h2>
+      <CopyCodeButton code={code} />
+    </div>
     <Code
       className={styles.code}
       lang={typescriptLang}
