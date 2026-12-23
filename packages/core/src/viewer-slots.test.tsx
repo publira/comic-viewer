@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ComicViewer } from "./comic-viewer";
 import { PageStatus, PageProgressTrack } from "./page-navigation";
-import { ViewerProvider } from "./viewer-context";
+import { ViewerProvider, useViewerContext } from "./viewer-context";
 import { EndPage, StartPage } from "./viewer-slots";
 import { Viewport } from "./viewport";
 import { CurrentIndexIndicator } from "./viewport-test-components";
@@ -20,6 +20,16 @@ import {
 const renderPage = (page: TestPage) => (
   <div data-testid={page.id}>{page.title}</div>
 );
+
+const ReadOnButton = () => {
+  const { goToNext } = useViewerContext();
+
+  return (
+    <button onClick={goToNext} type="button">
+      Read on
+    </button>
+  );
+};
 
 /** The content of the start pages, in the order they are written. */
 const startPageLabels = ["Cover notice", "Publisher card", "Chapter title"];
@@ -364,6 +374,34 @@ describe("viewer slot pages", () => {
 
     expect(screen.getByTestId("current-index")).toHaveTextContent("-1");
     expect(viewport).not.toHaveAttribute("data-dragging");
+  });
+
+  it("takes the focus back from a control that its own turn moves off screen", () => {
+    vi.useFakeTimers();
+
+    try {
+      render(
+        <ViewerProvider pages={pages} initialViewMode="single">
+          <StartPage>
+            <ReadOnButton />
+          </StartPage>
+          <Viewport<TestPage> renderPage={renderPage} />
+        </ViewerProvider>
+      );
+
+      const button = screen.getByRole("button", { name: "Read on" });
+
+      button.focus();
+      fireEvent.click(button);
+      act(() => {
+        vi.runAllTimers();
+      });
+
+      expect(button.closest("[inert]")).not.toBeNull();
+      expect(screen.getByRole("region", { name: "Comic pages" })).toHaveFocus();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("steps back onto the first page from an index the spreads skip", () => {

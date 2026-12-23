@@ -219,6 +219,10 @@ export const ViewportRail = <TPage extends ViewerPage>({
     setPreviousPageSetKeys(pageSetKeys);
   }
 
+  // Focusing a control of the spread sliding away would scroll the viewport.
+  const isSlidingAway =
+    transitionState === "active" && slideDirection !== undefined;
+
   const pageSets = railSpreadIndices.map((spreadIndex, slot) => {
     const currentPageSetStyle: CustomPropertyStyle = {
       ...pageSetTemplate?.props.style,
@@ -242,6 +246,7 @@ export const ViewportRail = <TPage extends ViewerPage>({
       "data-rail-slot": getRailSlotName(slot),
       "data-reading-direction": readingDirection,
       "data-view-mode": viewMode,
+      inert: slot !== 1 || isSlidingAway,
       style: pageSetStyle,
     };
 
