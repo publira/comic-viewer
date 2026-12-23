@@ -1,0 +1,130 @@
+.main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1200px;
+  gap: 20px;
+}
+
+.viewer {
+  width: 100%;
+  aspect-ratio: var(--demo-double-page-aspect-ratio);
+  overflow: hidden;
+  border: 1px solid var(--demo-viewer-border);
+  border-radius: 8px;
+  background-color: var(--demo-viewer-background);
+}
+
+.viewerContent {
+  height: 100%;
+}
+
+/* The controls outgrow one row, so the slider takes a row above the buttons. */
+.viewerContent .toolbar {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 0;
+}
+
+.viewerContent .pageProgress {
+  flex-basis: 100%;
+}
+
+/* The zoom controls belong to the demo rather than to the viewer, so they wear
+   the pill the toolbar controls share by hand. */
+.zoomControls {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 0.25rem;
+}
+
+.zoomScale {
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, #000000 60%, transparent);
+  color: var(--demo-viewer-foreground);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.zoomButton {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 2.75rem;
+  min-height: 1.5rem;
+  margin-block: 0.625rem;
+  padding: 0.25rem 0.625rem;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, #000000 60%, transparent);
+  color: var(--demo-viewer-foreground);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+/* A touch lands in the 2.75rem the margin reserves around the small pill. */
+.zoomButton::after {
+  position: absolute;
+  inset-block: -0.625rem;
+  inset-inline: 0;
+  content: "";
+}
+
+.zoomButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.pageFitModeGroup {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 0.25rem;
+}
+
+.description {
+  padding: 0.25rem 0;
+}
+
+.description h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+}
+
+.description p {
+  color: var(--demo-description-foreground);
+  line-height: 1.5;
+}
+
+.description p + p,
+.description ul,
+.description ul + p {
+  margin-top: 0.75rem;
+}
+
+.description ul {
+  padding-inline-start: 1.25rem;
+  color: var(--demo-description-foreground);
+  line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .viewer {
+    aspect-ratio: var(--demo-single-page-aspect-ratio);
+    border-radius: 4px;
+  }
+
+  .description h2 {
+    font-size: 1.3rem;
+  }
+}
