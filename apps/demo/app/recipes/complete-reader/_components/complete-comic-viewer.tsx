@@ -1,0 +1,213 @@
+"use client";
+
+import * as ComicViewer from "@publira/comic-viewer";
+import type { ViewerPage, ViewMode } from "@publira/comic-viewer";
+import { useMemo, useRef, useState } from "react";
+import type { MouseEvent } from "react";
+
+import { useFullscreen } from "#components/use-fullscreen";
+import { useReadingProgress } from "#components/use-reading-progress";
+import { getViewerStyle } from "#components/viewer-layout";
+
+import styles from "../page.module.css";
+
+/** A key of its own keeps this position apart from the Progress recipe's. */
+const documentId = "complete-reader-sample";
+
+/** The page whose image request fails once. */
+const UNRELIABLE_PAGE_ID = "page-7";
+
+/**
+ * Stands in for an image server with a passing fault: the first request for
+ * one page is rejected, and the next one succeeds. An application needs none
+ * of this.
+ */
+const createSampleFailurePlugin = () => {
+  let hasFailed = false;
+
+  return ComicViewer.definePlugin({
+    customFetch: ({ page, signal }, next) => {
+      if (page.id !== UNRELIABLE_PAGE_ID || hasFailed || signal.aborted) {
+        return next();
+      }
+
+      hasFailed = true;
+
+      throw new Error("The sample image server is unreachable.");
+    },
+    name: "sample-failure",
+  });
+};
+
+/** Covers a page whose image failed with a message and a retry. */
+const PageFailure = () => {
+  const { error, retry, status } = ComicViewer.usePageLoadState();
+
+  if (status !== "error" || error === undefined) {
+    return null;
+  }
+
+  const handleRetry = (event: MouseEvent<HTMLButtonElement>) => {
+    // The button goes away with the failure, so the focus moves to the reader
+    // and the arrow keys keep turning pages.
+    event.currentTarget
+      .closest<HTMLElement>(".pcv-viewport")
+      ?.focus({ preventScroll: true });
+    retry();
+  };
+
+  return (
+    <div className={styles.pageFailure} role="alert">
+      <p>{error.page.title} could not be loaded.</p>
+      <button
+        className={styles.retryButton}
+        onClick={handleRetry}
+        type="button"
+      >
+        Retry {error.page.title}
+      </button>
+    </div>
+  );
+};
+
+const ZOOM_STEP = 0.5;
+
+/** Zooms the page on screen through the viewer context, which holds the scale. */
+const ZoomControls = () => {
+  const { maxZoomScale, minZoomScale, setZoomScale, zoomScale } =
+    ComicViewer.useViewerContext();
+
+  return (
+    <div className={styles.zoomControls}>
+      <button
+        aria-label="Zoom out"
+        className={styles.toolbarButton}
+        disabled={zoomScale <= minZoomScale}
+        onClick={() => setZoomScale(zoomScale - ZOOM_STEP)}
+        type="button"
+      >
+        −
+      </button>
+      <output aria-label="Zoom scale" className={styles.zoomScale}>
+        {Math.round(zoomScale * 100)}%
+      </output>
+      <button
+        aria-label="Zoom in"
+        className={styles.toolbarButton}
+        disabled={zoomScale >= maxZoomScale}
+        onClick={() => setZoomScale(zoomScale + ZOOM_STEP)}
+        type="button"
+      >
+        +
+      </button>
+    </div>
+  );
+};
+
+interface CompleteComicViewerProps {
+  pages: readonly ViewerPage[];
+}
+
+/**
+ * Renders a reader for a whole reading session. The application holds the
+ * position, the view mode, and the fullscreen state, and the viewer the rest.
+ */
+export const CompleteComicViewer = ({ pages }: CompleteComicViewerProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const { isFullscreen, isSupported, toggleFullscreen } =
+    useFullscreen(containerRef);
+
+  const { currentIndex, isRestored, resetProgress, saveIndex, storedIndex } =
+    useReadingProgress(documentId, pages.length);
+
+  // Held here, the choice survives a change of width such as fullscreen. The
+  // viewer still shows single pages where a spread does not fit.
+  const [viewMode, setViewMode] = useState<ViewMode>("double");
+  const plugins = useMemo(() => [createSampleFailurePlugin()], []);
+
+  const handleFullscreenToggle = async () => {
+    try {
+      await toggleFullscreen();
+    } catch {
+      // A browser that turns the request down leaves the reader as it is.
+    }
+  };
+
+  return (
+    <>
+      {/* Fullscreen takes the container, so the toolbar goes along with it. */}
+      <div
+        className={styles.viewer}
+        ref={containerRef}
+        style={getViewerStyle(pages)}
+      >
+        {isRestored ? (
+          <ComicViewer.Root
+            className={styles.viewerContent}
+            currentIndex={currentIndex}
+            onIndexChange={saveIndex}
+            onViewModeChange={setViewMode}
+            pages={pages}
+            plugins={plugins}
+            viewMode={viewMode}
+          >
+            <ComicViewer.Viewport>
+              {/* The page rail, which a page template alone would replace. */}
+              <ComicViewer.ViewportTrack>
+                <ComicViewer.ViewportPageSet>
+                  <ComicViewer.ViewportPageSlot>
+                    <ComicViewer.ViewportPage className={styles.page}>
+                      <ComicViewer.PageCanvas />
+                      <PageFailure />
+                    </ComicViewer.ViewportPage>
+                  </ComicViewer.ViewportPageSlot>
+                </ComicViewer.ViewportPageSet>
+              </ComicViewer.ViewportTrack>
+            </ComicViewer.Viewport>
+            <ComicViewer.Toolbar className={styles.toolbar}>
+              <ComicViewer.PageProgress className={styles.pageProgress}>
+                <ComicViewer.PageProgressSlider />
+                <ComicViewer.PageStatus />
+              </ComicViewer.PageProgress>
+              <ComicViewer.ViewModeToggle />
+              <ComicViewer.ReadingDirectionToggle />
+              <ComicViewer.PageFitModeToggle />
+              <ZoomControls />
+              {isSupported ? (
+                <button
+                  className={styles.toolbarButton}
+                  onClick={handleFullscreenToggle}
+                  type="button"
+                >
+                  {isFullscreen ? "Exit full screen" : "Enter full screen"}
+                </button>
+              ) : null}
+            </ComicViewer.Toolbar>
+            <ComicViewer.PageNavigation />
+          </ComicViewer.Root>
+        ) : (
+          <p className={styles.restoring}>Restoring your place…</p>
+        )}
+      </div>
+      <div className={styles.progress}>
+        <div className={styles.stat}>
+          <span className={styles.statLabel}>Saved position</span>
+          <output aria-label="Saved position" className={styles.statValue}>
+            {storedIndex === null
+              ? "Not saved yet"
+              : `Page ${currentIndex + 1}`}
+          </output>
+        </div>
+        <button
+          className={styles.resetButton}
+          disabled={storedIndex === null}
+          onClick={resetProgress}
+          type="button"
+        >
+          Start over
+        </button>
+      </div>
+    </>
+  );
+};

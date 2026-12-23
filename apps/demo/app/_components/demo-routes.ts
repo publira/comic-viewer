@@ -45,6 +45,7 @@ export const demoRouteGroups: readonly DemoRouteGroup[] = [
       { href: "/recipes/image-errors", label: "Image errors" },
       { href: "/recipes/localization", label: "Localization" },
       { href: "/recipes/scrambled", label: "Scrambled" },
+      { href: "/recipes/complete-reader", label: "Complete reader" },
     ],
     label: "Recipes",
     segment: "/recipes",

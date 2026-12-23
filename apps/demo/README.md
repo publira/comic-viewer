@@ -12,7 +12,7 @@ The demos are grouped by what each page teaches, and both applications expose th
 | --- | --- |
 | `/` | The entry point: placeholder-to-full-image loading. |
 | `/features/...` | Capabilities the library provides directly: `spreads`, `spread-page`, `slots`, `ltr`, `controls`, `zoom`. |
-| `/recipes/...` | Integration patterns an application builds on top of the library: `fullscreen`, `progress`, `lazy`, `image-errors`, [`scrambled`](#scrambled-page-images). |
+| `/recipes/...` | Integration patterns an application builds on top of the library: `fullscreen`, `progress`, `lazy`, `image-errors`, [`scrambled`](#scrambled-page-images), and `complete-reader`, which combines several of them. |
 | `/plugins/...` | Page-pipeline plugins: `decrypted`, `watermark`. |
 
 The flat paths these pages used to live at, such as `/spreads` or `/progress`, redirect to their grouped counterparts.
