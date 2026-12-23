@@ -38,6 +38,12 @@ const LocalizationPage = async () => {
             words the toolbar shows. The <code>lang</code> attribute around the
             reader tells it which voice to use.
           </p>
+          <p className="mt-2 text-slate-600 dark:text-slate-300">
+            The page images take their accessible names from the{" "}
+            <code>title</code> of each page. The application maps its page list
+            to Japanese titles before passing it to <code>Root</code>, and each
+            title carries the page number that the status and the slider use.
+          </p>
         </section>
         <SourceCodePanel name={source.path}>{source.code}</SourceCodePanel>
       </div>

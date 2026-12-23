@@ -6,6 +6,7 @@ import { LocalizedComicViewer } from "./_components/localized-comic-viewer";
 import styles from "./page.module.css";
 
 const sourceCode = `import * as ComicViewer from "@publira/comic-viewer";
+import { useMemo } from "react";
 
 // The status and the slider share it, so what the toolbar shows and what a
 // screen reader hears always agree.
@@ -22,6 +23,11 @@ const formatPageStatus = ({ firstPage, lastPage, pageCount, slot }) => {
     ? \`\${firstPage} / \${pageCount} ページ\`
     : \`\${firstPage}〜\${lastPage} / \${pageCount} ページ\`;
 };
+
+// The viewer gives a page's title to its image as the accessible name, so the
+// wording comes with the page metadata.
+const localizePageTitles = (pages) =>
+  pages.map((page, index) => ({ ...page, title: \`\${index + 1}ページ\` }));
 
 // Giving the buttons children replaces the default icons, so the arrows are
 // drawn here the way the reading direction points them.
@@ -48,20 +54,24 @@ const PageNavigation = () => {
   );
 };
 
-export const Reader = ({ pages }) => (
-  <div lang="ja">
-    <ComicViewer.Root pages={pages}>
-      <ComicViewer.Viewport />
-      <ComicViewer.Toolbar>
-        <ComicViewer.PageProgress aria-label="読書の進み具合">
-          <ComicViewer.PageProgressSlider format={formatPageStatus} />
-          <ComicViewer.PageStatus format={formatPageStatus} />
-        </ComicViewer.PageProgress>
-      </ComicViewer.Toolbar>
-      <PageNavigation />
-    </ComicViewer.Root>
-  </div>
-);`;
+export const Reader = ({ pages }) => {
+  const localizedPages = useMemo(() => localizePageTitles(pages), [pages]);
+
+  return (
+    <div lang="ja">
+      <ComicViewer.Root pages={localizedPages}>
+        <ComicViewer.Viewport aria-label="漫画のページ" />
+        <ComicViewer.Toolbar>
+          <ComicViewer.PageProgress aria-label="読書の進み具合">
+            <ComicViewer.PageProgressSlider format={formatPageStatus} />
+            <ComicViewer.PageStatus format={formatPageStatus} />
+          </ComicViewer.PageProgress>
+        </ComicViewer.Toolbar>
+        <PageNavigation />
+      </ComicViewer.Root>
+    </div>
+  );
+};`;
 
 const LocalizationPage = () => (
   <main className={styles.main}>
@@ -84,6 +94,12 @@ const LocalizationPage = () => (
           way, so a screen reader hears the page under the thumb in the words
           the toolbar shows. The <code>lang</code> attribute around the reader
           tells it which voice to use.
+        </p>
+        <p>
+          The page images take their accessible names from the{" "}
+          <code>title</code> of each page. The application maps its page list to
+          Japanese titles before passing it to <code>Root</code>, and each title
+          carries the page number that the status and the slider use.
         </p>
       </section>
       <SourceCodePanel code={sourceCode} />
