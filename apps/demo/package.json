@@ -18,7 +18,9 @@
     "build": "next build",
     "start": "next start",
     "typegen": "next typegen",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "scramble-pages": "node scripts/scramble-pages.ts"
   },
   "dependencies": {
     "@publira/comic-viewer": "workspace:*",
@@ -32,6 +34,8 @@
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "typescript": "7.1.2"
+    "sharp": "0.35.6",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
   }
 }
