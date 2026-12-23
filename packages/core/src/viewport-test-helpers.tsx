@@ -82,6 +82,32 @@ export const setViewportRect = (viewport: Element, width = 100): void => {
 };
 
 /**
+ * Lays the pages of a spread out at `width` by `height` pixels around the
+ * centre of a viewport of 100 by 100, as a centred page that outgrows it is.
+ * The rects stay as they are while the spread is panned, as its own rect does.
+ */
+export const setPageLayout = (
+  viewport: HTMLElement,
+  pageSet: HTMLElement,
+  width: number,
+  height: number
+): void => {
+  Object.defineProperties(viewport, {
+    clientHeight: { configurable: true, value: 100 },
+    clientWidth: { configurable: true, value: 100 },
+  });
+  vi.spyOn(pageSet, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 0, 100, 100)
+  );
+
+  for (const canvas of pageSet.querySelectorAll(".pcv-page-canvas")) {
+    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue(
+      new DOMRect((100 - width) / 2, (100 - height) / 2, width, height)
+    );
+  }
+};
+
+/**
  * Queries the spread on screen, apart from the neighbouring spreads the page
  * rail holds beside it.
  */

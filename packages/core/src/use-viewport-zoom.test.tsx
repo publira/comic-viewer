@@ -8,6 +8,7 @@ import { CurrentIndexIndicator } from "./viewport-test-components";
 import {
   MockResizeObserver,
   pages,
+  setPageLayout,
   setViewportRect,
 } from "./viewport-test-helpers";
 
@@ -97,14 +98,7 @@ describe(useViewportZoom, () => {
       throw new Error("The current page set was not rendered.");
     }
 
-    Object.defineProperties(viewport, {
-      clientHeight: { configurable: true, value: 100 },
-      clientWidth: { configurable: true, value: 100 },
-    });
-    Object.defineProperties(pageSet, {
-      scrollHeight: { configurable: true, value: 400 },
-      scrollWidth: { configurable: true, value: 300 },
-    });
+    setPageLayout(viewport, pageSet, 300, 400);
 
     fireEvent.pointerDown(viewport, {
       button: 0,
@@ -151,14 +145,7 @@ describe(useViewportZoom, () => {
       throw new Error("The current page set was not rendered.");
     }
 
-    Object.defineProperties(viewport, {
-      clientHeight: { configurable: true, value: 100 },
-      clientWidth: { configurable: true, value: 100 },
-    });
-    Object.defineProperties(pageSet, {
-      scrollHeight: { configurable: true, value: 300 },
-      scrollWidth: { configurable: true, value: 300 },
-    });
+    setPageLayout(viewport, pageSet, 300, 300);
 
     fireEvent.touchStart(viewport, {
       touches: [{ clientX: 200, clientY: 200 }],
@@ -191,14 +178,7 @@ describe(useViewportZoom, () => {
       throw new Error("The current page set was not rendered.");
     }
 
-    Object.defineProperties(viewport, {
-      clientHeight: { configurable: true, value: 100 },
-      clientWidth: { configurable: true, value: 100 },
-    });
-    Object.defineProperties(pageSet, {
-      scrollHeight: { configurable: true, value: 100 },
-      scrollWidth: { configurable: true, value: 100 },
-    });
+    setPageLayout(viewport, pageSet, 100, 100);
 
     fireEvent.touchStart(viewport, {
       touches: [
@@ -291,14 +271,7 @@ const renderZoomableViewport = () => {
     throw new Error("The current page set was not rendered.");
   }
 
-  Object.defineProperties(viewport, {
-    clientHeight: { configurable: true, value: 100 },
-    clientWidth: { configurable: true, value: 100 },
-  });
-  Object.defineProperties(pageSet, {
-    scrollHeight: { configurable: true, value: 100 },
-    scrollWidth: { configurable: true, value: 100 },
-  });
+  setPageLayout(viewport, pageSet, 100, 100);
 
   return { pageSet, viewport };
 };
