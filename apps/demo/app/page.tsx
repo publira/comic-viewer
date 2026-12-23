@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { ComicViewerDemo } from "./_components/comic-viewer-demo";
 import { basicSamplePages } from "./_components/sample-pages";
 import { SourceCodePanel } from "./_components/source-code-panel";
@@ -52,6 +54,11 @@ const Home = () => (
           Each page uses a normal JPEG URL together with its own low-resolution
           placeholder. The viewer displays the muted, blurred placeholder while
           the full image is loading.
+        </p>
+        <p>
+          The pages here are numbered so that their order is easy to follow. To
+          judge lettering, page edges, and the gutter, open the{" "}
+          <Link href="/features/sample-comic">sample comic</Link>.
         </p>
       </section>
       <SourceCodePanel code={sourceCode} />

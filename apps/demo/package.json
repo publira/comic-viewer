@@ -20,7 +20,8 @@
     "typegen": "next typegen",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "scramble-pages": "node scripts/scramble-pages.ts"
+    "scramble-pages": "node scripts/scramble-pages.ts",
+    "generate-sample-comic": "node scripts/generate-sample-comic.ts"
   },
   "dependencies": {
     "@publira/comic-viewer": "workspace:*",

@@ -62,6 +62,10 @@
   line-height: 1.5;
 }
 
+.description p + p {
+  margin-top: 0.75rem;
+}
+
 .pagePanel {
   height: 100%;
 }

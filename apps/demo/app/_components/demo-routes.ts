@@ -32,6 +32,7 @@ export const demoRouteGroups: readonly DemoRouteGroup[] = [
       { href: "/features/controls", label: "Controls" },
       { href: "/features/zoom", label: "Zoom" },
       { href: "/features/gestures", label: "Gestures" },
+      { href: "/features/sample-comic", label: "Sample comic" },
     ],
     label: "Features",
     segment: "/features",

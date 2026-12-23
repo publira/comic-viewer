@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { readDemoSource } from "./_components/demo-source";
 import { Reader } from "./_components/reader";
 import { basicSamplePages } from "./_components/sample-pages";
@@ -63,6 +65,14 @@ const Home = async () => {
             is a component of its own carrying the same tree. Nothing is shared
             between them, so the file below is the whole of what this page runs,
             and the file on any other page is the whole of what that page runs.
+          </p>
+          <p className="mt-2 text-slate-600 dark:text-slate-300">
+            The pages here are numbered so that their order is easy to follow.
+            To judge lettering, page edges, and the gutter, open the{" "}
+            <Link className="underline" href="/features/sample-comic">
+              sample comic
+            </Link>
+            .
           </p>
         </section>
         <SourceCodePanel name={source.path}>{source.code}</SourceCodePanel>

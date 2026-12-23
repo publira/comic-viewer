@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2000" viewBox="0 0 800 1000">
+<rect x="0" y="0" width="800" height="1000" fill="#fffdf6" stroke-width="0"/>
+<g fill="#1b2333" stroke="#1b2333" stroke-linecap="round" stroke-linejoin="round">
+<style>text { font-family: "Comic Sans MS", "Comic Neue", sans-serif; font-weight: 700; stroke: none; }</style>
+<svg x="0" y="0" width="800" height="435" viewBox="0 0 800 435">
+<rect x="0" y="0" width="800" height="435" fill="#2b3a67" stroke-width="0"/>
+<circle cx="0" cy="0" r="1" fill="#fffdf6" stroke-width="0"/>
+<circle cx="397" cy="211" r="2" fill="#fffdf6" stroke-width="0"/>
+<circle cx="794" cy="422" r="3" fill="#fffdf6" stroke-width="0"/>
+<circle cx="391" cy="33" r="1" fill="#fffdf6" stroke-width="0"/>
+<circle cx="788" cy="244" r="2" fill="#fffdf6" stroke-width="0"/>
+<circle cx="385" cy="455" r="3" fill="#fffdf6" stroke-width="0"/>
+<circle cx="782" cy="66" r="1" fill="#fffdf6" stroke-width="0"/>
+<circle cx="379" cy="277" r="2" fill="#fffdf6" stroke-width="0"/>
+<circle cx="776" cy="488" r="3" fill="#fffdf6" stroke-width="0"/>
+<circle cx="373" cy="99" r="1" fill="#fffdf6" stroke-width="0"/>
+<circle cx="770" cy="310" r="2" fill="#fffdf6" stroke-width="0"/>
+<circle cx="367" cy="521" r="3" fill="#fffdf6" stroke-width="0"/>
+<circle cx="764" cy="132" r="1" fill="#fffdf6" stroke-width="0"/>
+<circle cx="361" cy="343" r="2" fill="#fffdf6" stroke-width="0"/>
+<circle cx="758" cy="554" r="3" fill="#fffdf6" stroke-width="0"/>
+<circle cx="355" cy="165" r="1" fill="#fffdf6" stroke-width="0"/>
+<circle cx="752" cy="376" r="2" fill="#fffdf6" stroke-width="0"/>
+<circle cx="349" cy="587" r="3" fill="#fffdf6" stroke-width="0"/>
+<circle cx="746" cy="198" r="1" fill="#fffdf6" stroke-width="0"/>
+<circle cx="343" cy="409" r="2" fill="#fffdf6" stroke-width="0"/>
+<circle cx="740" cy="20" r="3" fill="#fffdf6" stroke-width="0"/>
+<circle cx="337" cy="231" r="1" fill="#fffdf6" stroke-width="0"/>
+<circle cx="734" cy="442" r="2" fill="#fffdf6" stroke-width="0"/>
+<circle cx="331" cy="53" r="3" fill="#fffdf6" stroke-width="0"/>
+<circle cx="728" cy="264" r="1" fill="#fffdf6" stroke-width="0"/>
+<circle cx="325" cy="475" r="2" fill="#fffdf6" stroke-width="0"/>
+<circle cx="722" cy="86" r="3" fill="#fffdf6" stroke-width="0"/>
+<circle cx="319" cy="297" r="1" fill="#fffdf6" stroke-width="0"/>
+<circle cx="716" cy="508" r="2" fill="#fffdf6" stroke-width="0"/>
+<circle cx="313" cy="119" r="3" fill="#fffdf6" stroke-width="0"/>
+<path d="M-10 400Q400 300 810 400V445H-10Z" fill="#8fbf7a" stroke-width="4"/>
+<g transform="translate(420 385) scale(1.15)">
+<path d="M-14 -46V0H-24M14 -46V0H24" fill="none" stroke="#1b2333" stroke-width="9"/>
+<path d="M-24 -112L-40 -42H40L24 -112Z" fill="#e4572e" stroke-width="4"/>
+<path d="M-22 -104L-46 -70M22 -104L66 -170" fill="none" stroke="#1b2333" stroke-width="8"/>
+<circle cx="66" cy="-170" r="7" fill="#f6cfa8" stroke-width="3"/>
+<path d="M-46 -150C-58 -230 58 -230 46 -150L52 -122H-52Z" fill="#1b2333" stroke-width="4"/>
+<circle cx="0" cy="-148" r="38" fill="#f6cfa8" stroke-width="4"/>
+<path d="M-37 -160Q0 -205 37 -160Z" fill="#1b2333" stroke-width="4"/>
+<circle cx="-10" cy="-146" r="4.5" fill="#1b2333" stroke-width="0"/>
+<circle cx="18" cy="-146" r="4.5" fill="#1b2333" stroke-width="0"/>
+<path d="M-6 -130Q4 -120 14 -130" fill="none" stroke="#1b2333" stroke-width="3"/>
+</g>
+<g transform="translate(270 385) scale(0.95)">
+<path d="M26 -6C70 -4 66 -50 50 -58" fill="none" stroke="#1b2333" stroke-width="13"/>
+<path d="M-30 0C-34 -44 -22 -80 0 -80S34 -44 30 0Z" fill="#6b7a99" stroke-width="4"/>
+<path d="M-30 -96L-26 -122L-8 -108H8L26 -122L30 -96C36 -62 -36 -62 -30 -96Z" fill="#6b7a99" stroke-width="4"/>
+<circle cx="-11" cy="-90" r="4" fill="#1b2333" stroke-width="0"/>
+<circle cx="11" cy="-90" r="4" fill="#1b2333" stroke-width="0"/>
+<path d="M-16 -78L-40 -82M-16 -74L-40 -70M16 -78L40 -82M16 -74L40 -70" fill="none" stroke="#1b2333" stroke-width="1.5"/>
+</g>
+<path d="M496 189L800 20" fill="none" stroke="#fffdf6" stroke-width="1.5"/>
+<text fill="#fffdf6" x="12" y="31.0" font-size="20" text-anchor="start">MUCH LATER...</text>
+<path d="M205.0 219.7A145 50 0 1 1 249.6 215.6L262 262Z" fill="#fffdf6" stroke-width="3"/>
+<text x="190" y="164.8" font-size="21" text-anchor="middle">HOW DO WE GET</text>
+<text x="190" y="189.9" font-size="21" text-anchor="middle">IT BACK DOWN?</text>
+</svg>
+<rect x="2.5" y="2.5" width="795" height="430" fill="none" stroke-width="5"/>
+<svg x="0" y="455" width="390" height="545" viewBox="0 455 390 545">
+<rect x="0" y="455" width="390" height="545" fill="#ffd166" stroke-width="0"/>
+<g transform="translate(195 1100) scale(1.9)">
+<path d="M-14 -46V0H-24M14 -46V0H24" fill="none" stroke="#1b2333" stroke-width="9"/>
+<path d="M-24 -112L-40 -42H40L24 -112Z" fill="#e4572e" stroke-width="4"/>
+<path d="M-22 -104L-46 -70M22 -104L70 -130" fill="none" stroke="#1b2333" stroke-width="8"/>
+<circle cx="70" cy="-130" r="7" fill="#f6cfa8" stroke-width="3"/>
+<path d="M-46 -150C-58 -230 58 -230 46 -150L52 -122H-52Z" fill="#1b2333" stroke-width="4"/>
+<circle cx="0" cy="-148" r="38" fill="#f6cfa8" stroke-width="4"/>
+<path d="M-37 -160Q0 -205 37 -160Z" fill="#1b2333" stroke-width="4"/>
+<circle cx="-10" cy="-146" r="4.5" fill="#1b2333" stroke-width="0"/>
+<circle cx="18" cy="-146" r="4.5" fill="#1b2333" stroke-width="0"/>
+<path d="M-6 -130Q4 -120 14 -130" fill="none" stroke="#1b2333" stroke-width="3"/>
+</g>
+<path d="M171.9 594.4A145 50 0 1 1 218.1 594.4L195 655Z" fill="#fffdf6" stroke-width="3"/>
+<text x="195" y="539.8" font-size="21" text-anchor="middle">SAME WAY</text>
+<text x="195" y="565.0" font-size="21" text-anchor="middle">IT WENT UP.</text>
+</svg>
+<rect x="2.5" y="457.5" width="385" height="540" fill="none" stroke-width="5"/>
+<svg x="410" y="455" width="390" height="260" viewBox="410 455 390 260">
+<rect x="410" y="455" width="390" height="260" fill="#f3d9c0" stroke-width="0"/>
+<g transform="translate(605 830) scale(1.8)">
+<path d="M26 -6C70 -4 66 -50 50 -58" fill="none" stroke="#1b2333" stroke-width="13"/>
+<path d="M-30 0C-34 -44 -22 -80 0 -80S34 -44 30 0Z" fill="#6b7a99" stroke-width="4"/>
+<path d="M-30 -96L-26 -122L-8 -108H8L26 -122L30 -96C36 -62 -36 -62 -30 -96Z" fill="#6b7a99" stroke-width="4"/>
+<circle cx="-11" cy="-90" r="4" fill="#1b2333" stroke-width="0"/>
+<circle cx="11" cy="-90" r="4" fill="#1b2333" stroke-width="0"/>
+<path d="M-16 -78L-40 -82M-16 -74L-40 -70M16 -78L40 -82M16 -74L40 -70" fill="none" stroke="#1b2333" stroke-width="1.5"/>
+</g>
+<path d="M581.9 574.4A145 50 0 1 1 628.1 574.4L605 605Z" fill="#fffdf6" stroke-width="3"/>
+<text x="605" y="519.8" font-size="21" text-anchor="middle">I WAS AFRAID</text>
+<text x="605" y="545.0" font-size="21" text-anchor="middle">OF THAT.</text>
+</svg>
+<rect x="412.5" y="457.5" width="385" height="255" fill="none" stroke-width="5"/>
+<svg x="410" y="735" width="390" height="265" viewBox="410 735 390 265">
+<rect x="410" y="735" width="390" height="265" fill="#bfe3ea" stroke-width="0"/>
+<text x="605" y="811.7" font-size="62" text-anchor="middle">WIND</text>
+<text x="605" y="866.8" font-size="48" text-anchor="middle">WIND</text>
+<text x="605" y="908.9" font-size="34" text-anchor="middle">WIND</text>
+<text x="605" y="937.7" font-size="22" text-anchor="middle">WIND</text>
+<text x="605" y="956.5" font-size="13" text-anchor="middle">WIND</text>
+<text x="605" y="969.8" font-size="8" text-anchor="middle">WIND</text>
+</svg>
+<rect x="412.5" y="737.5" width="385" height="260" fill="none" stroke-width="5"/>
+</g>
+</svg>

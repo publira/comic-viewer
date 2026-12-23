@@ -11,7 +11,7 @@ The demos are grouped by what each page teaches, and both applications expose th
 | Path | Holds |
 | --- | --- |
 | `/` | The entry point: placeholder-to-full-image loading. |
-| `/features/...` | Capabilities the library provides directly: `spreads`, `spread-page`, `slots`, `ltr`, `controls`, `zoom`. |
+| `/features/...` | Capabilities the library provides directly: `spreads`, `spread-page`, `slots`, `ltr`, `controls`, `zoom`. `sample-comic` shows them on [a short comic](#sample-comic), for judging lettering, page edges, and the gutter. |
 | `/recipes/...` | Integration patterns an application builds on top of the library: `fullscreen`, `progress`, `lazy`, `image-errors`, [`scrambled`](#scrambled-page-images), and `complete-reader`, which combines several of them. |
 | `/plugins/...` | Page-pipeline plugins: `decrypted`, `watermark`. |
 
@@ -20,6 +20,18 @@ The flat paths these pages used to live at, such as `/spreads` or `/progress`, r
 ## Reader width
 
 `/features/spread-page` and `/recipes/settings` have a **Reader width** control above the reader. It narrows the container of the reader independently of the window, and shows the resulting width and view mode. The viewer switches between single pages and spreads by itself. The control is `app/_components/resizable-reader.tsx`, which belongs to the demo page and is not part of the sample code.
+
+## Sample comic
+
+`/features/sample-comic` shows "The Long String", a six-page comic drawn by `scripts/sample-comic.ts`. The script puts each page together from a few shapes and text, with no image or font file, and writes it as an SVG under `public/sample-comic/` of both demos:
+
+```bash
+pnpm --filter @publira/comic-viewer-demo generate-sample-comic
+```
+
+Change the script rather than the SVG files, and run it again. A unit test fails while the two differ. Pages 3 and 4 are the halves of one drawing, so the artwork meets exactly at the gutter.
+
+The story and the drawings were made for this repository, contain no third-party material, and are covered by its [license](../../LICENSE).
 
 ## Scrambled page images
 
