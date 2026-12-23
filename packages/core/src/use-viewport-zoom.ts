@@ -1,7 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { RefObject } from "react";
 
-import type { PageFitMode } from "./viewer-context";
+import type { PageFitMode, ViewMode } from "./viewer-context";
 import {
   MAX_ZOOM_SCALE,
   MIN_ZOOM_SCALE,
@@ -10,6 +16,7 @@ import {
   useViewportZoomStore,
 } from "./viewer-zoom";
 import type { ZoomFocalPoint } from "./viewer-zoom";
+import { clampPan, getViewportPanLimits } from "./viewport-pan-limits";
 import {
   getTouchCenter,
   getTouchDistance,
@@ -26,6 +33,7 @@ interface UseViewportZoomOptions {
   isDoubleTapEnabled: boolean;
   pageFitMode: PageFitMode;
   setPageFitMode: (mode: PageFitMode) => void;
+  viewMode: ViewMode;
 }
 
 export interface UseViewportZoomResult {
@@ -67,6 +75,7 @@ export const useViewportZoom = ({
   isDoubleTapEnabled,
   pageFitMode,
   setPageFitMode,
+  viewMode,
 }: UseViewportZoomOptions): UseViewportZoomResult => {
   const panStateRef = useRef<{
     pointerId: number | "touch" | null;
@@ -115,32 +124,7 @@ export const useViewportZoom = ({
   const isPannable = pageFitMode === "actual" || activeZoom.scale > 1;
 
   const getPanLimits = useCallback(
-    (scale: number) => {
-      const viewport = containerRef.current;
-
-      const currentPageSet = viewport?.querySelector<HTMLDivElement>(
-        '.pcv-viewport-page-set[data-rail-slot="current"]'
-      );
-
-      if (viewport === null || viewport === undefined) {
-        return { x: 0, y: 0 };
-      }
-
-      if (currentPageSet === null || currentPageSet === undefined) {
-        return { x: 0, y: 0 };
-      }
-
-      return {
-        x: Math.max(
-          0,
-          (currentPageSet.scrollWidth * scale - viewport.clientWidth) / 2
-        ),
-        y: Math.max(
-          0,
-          (currentPageSet.scrollHeight * scale - viewport.clientHeight) / 2
-        ),
-      };
-    },
+    (scale: number) => getViewportPanLimits(containerRef.current, scale),
     [containerRef]
   );
 
@@ -148,11 +132,9 @@ export const useViewportZoom = ({
   // offset is held within are the ones the scale it is applied with gives it.
   const updateZoom = useCallback(
     (x: number, y: number, scale: number): void => {
-      const limits = getPanLimits(scale);
       setZoom({
         key: panKey,
-        panX: Math.max(-limits.x, Math.min(limits.x, x)),
-        panY: Math.max(-limits.y, Math.min(limits.y, y)),
+        ...clampPan(x, y, getPanLimits(scale)),
         scale,
       });
     },
@@ -188,13 +170,10 @@ export const useViewportZoom = ({
 
         return {
           key: panKey,
-          panX: Math.max(
-            -limits.x,
-            Math.min(limits.x, focusX - (focusX - base.panX) * ratio)
-          ),
-          panY: Math.max(
-            -limits.y,
-            Math.min(limits.y, focusY - (focusY - base.panY) * ratio)
+          ...clampPan(
+            focusX - (focusX - base.panX) * ratio,
+            focusY - (focusY - base.panY) * ratio,
+            limits
           ),
           scale,
         };
@@ -210,6 +189,47 @@ export const useViewportZoom = ({
       zoomToRef.current = null;
     };
   }, [zoomTo, zoomToRef]);
+
+  // A resize or another view mode moves the edges of the pages, which can
+  // leave the offset beyond the limits it was held within.
+  useLayoutEffect(() => {
+    const viewport = containerRef.current;
+
+    if (viewport === null) {
+      return;
+    }
+
+    const holdPan = (): void => {
+      setZoom((current) => {
+        if (
+          current.key !== panKey ||
+          (current.panX === 0 && current.panY === 0)
+        ) {
+          return current;
+        }
+
+        const { panX, panY } = clampPan(
+          current.panX,
+          current.panY,
+          getPanLimits(current.scale)
+        );
+
+        return panX === current.panX && panY === current.panY
+          ? current
+          : { ...current, panX, panY };
+      });
+    };
+
+    holdPan();
+
+    const observer = new ResizeObserver(holdPan);
+    observer.observe(viewport);
+
+    return () => {
+      observer.disconnect();
+    };
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- The view mode is read from the layout it leaves, not from the variable.
+  }, [containerRef, getPanLimits, panKey, setZoom, viewMode]);
 
   const beginPan = useCallback(
     (pointerId: number | "touch", clientX: number, clientY: number): void => {

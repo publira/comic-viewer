@@ -187,6 +187,7 @@ export const useViewportGestures = ({
     isDoubleTapEnabled,
     pageFitMode,
     setPageFitMode,
+    viewMode,
   });
 
   const goByHorizontalDirection = useCallback(

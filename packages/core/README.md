@@ -145,7 +145,7 @@ When using `default.css`, each viewer root falls back to `#111111` for `--pcv-bg
 
 ### Page size and panning
 
-Pages initially fit their height. Pinch with two fingers to zoom and move the page; once zoomed, drag with one pointer to pan. A single-finger double tap resets the page to fit-to-width. These gestures take priority over page navigation, so they cannot accidentally turn the page.
+Pages initially fit their height. Pinch with two fingers to zoom and move the page; once zoomed, drag with one pointer to pan. Panning stops where the edge of the page meets the edge of the viewport, and an axis on which the page fits stays centered. A single-finger double tap resets the page to fit-to-width. These gestures take priority over page navigation, so they cannot accidentally turn the page.
 
 The viewer ships no zoom UI of its own, but it reports the scale and lets you change it, so that you can build one for readers without a touch screen. `useViewerContext()` carries `zoomScale`, which is `1` while the spread rests at the size its fit mode gives it, and three things to build on:
 
