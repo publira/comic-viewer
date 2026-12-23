@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.3](https://github.com/publira/comic-viewer/compare/v1.0.2...v1.0.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **core:** enlarge the touch targets of the toolbar controls ([#732](https://github.com/publira/comic-viewer/issues/732)) ([10e39e5](https://github.com/publira/comic-viewer/commit/10e39e57b3e8d295c292b9d8bee8ebdd1d86ebf0))
+* **core:** keep keyboard focus out of offscreen spreads ([#725](https://github.com/publira/comic-viewer/issues/725)) ([6f693c4](https://github.com/publira/comic-viewer/commit/6f693c4a442c390515c66a259850c08c8ef74ffd))
+* **core:** let panning reach every edge of a page ([#726](https://github.com/publira/comic-viewer/issues/726)) ([c37f002](https://github.com/publira/comic-viewer/commit/c37f002b53ff5966476b7fcf152a2e8aed63ba3d))
+* **core:** pan a page taller than the viewport at fit to width ([#730](https://github.com/publira/comic-viewer/issues/730)) ([aa80b20](https://github.com/publira/comic-viewer/commit/aa80b20204c661b0a4ab9318960ea572d110369b))
+* **core:** show the spread of the page being read in double-page mode ([#739](https://github.com/publira/comic-viewer/issues/739)) ([b393858](https://github.com/publira/comic-viewer/commit/b393858cf6bd5bd46555261e56662e4c88f48cf8))
+* **core:** turn back through whole spreads after a spread page is forgotten ([#742](https://github.com/publira/comic-viewer/issues/742)) ([b773de9](https://github.com/publira/comic-viewer/commit/b773de914426e614bd156106ccc18b6ac59a48ea))
+
 ## [1.0.2](https://github.com/publira/comic-viewer/compare/v1.0.1...v1.0.2) (2026-12-20)
 
 
