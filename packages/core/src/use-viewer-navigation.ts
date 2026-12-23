@@ -93,41 +93,54 @@ export const useSpreadPosition = ({
     viewMode: ViewMode;
   } | null>(null);
 
-  let spreadIndex = settled?.spreadIndex ?? readingIndex;
+  const getNextIndex = (index: number): number =>
+    index +
+    getVisiblePageCount(viewMode, index, maxIndex, spreadStartIndex, pages);
+
+  const isSameGrouping =
+    settled !== null &&
+    settled.spreadStartIndex === spreadStartIndex &&
+    settled.viewMode === viewMode;
 
   // The spread is not looked up again as `pages` changes: a spread page
-  // forgotten far behind the reader would shift the pages on screen.
+  // forgotten far behind the reader would shift the pages on screen. A page
+  // resolved as a spread page no longer shares the set it was in, though.
   if (
-    settled === null ||
-    settled.readingIndex !== readingIndex ||
-    settled.spreadStartIndex !== spreadStartIndex ||
-    settled.viewMode !== viewMode
+    isSameGrouping &&
+    settled.readingIndex === readingIndex &&
+    readingIndex < getNextIndex(settled.spreadIndex)
   ) {
-    spreadIndex = getSpreadIndex(
-      readingIndex,
-      minIndex,
-      maxIndex,
-      spreadStartIndex,
-      viewMode,
-      pages
-    );
-
-    setSettled({ readingIndex, spreadIndex, spreadStartIndex, viewMode });
+    return settled.spreadIndex;
   }
 
-  const lastVisibleIndex =
-    spreadIndex +
-    getVisiblePageCount(
-      viewMode,
-      spreadIndex,
-      maxIndex,
-      spreadStartIndex,
-      pages
-    ) -
-    1;
+  // A turn from a settled spread lands on the page that opens the next one,
+  // which a lookup could miss for the same forgotten spread page.
+  const isPageTurn =
+    isSameGrouping &&
+    (readingIndex === getNextIndex(settled.spreadIndex) ||
+      readingIndex ===
+        getPreviousSpreadIndex(
+          settled.spreadIndex,
+          minIndex,
+          spreadStartIndex,
+          viewMode,
+          pages
+        ));
 
-  // A page resolved as a spread page no longer shares the set it was in.
-  return lastVisibleIndex < readingIndex ? readingIndex : spreadIndex;
+  const spreadIndex = isPageTurn
+    ? readingIndex
+    : getSpreadIndex(
+        readingIndex,
+        minIndex,
+        maxIndex,
+        spreadStartIndex,
+        viewMode,
+        pages
+      );
+
+  setSettled({ readingIndex, spreadIndex, spreadStartIndex, viewMode });
+
+  return spreadIndex;
 };
 
 interface UseSpreadNavigationOptions extends ViewerIndex {
