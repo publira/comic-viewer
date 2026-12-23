@@ -132,7 +132,6 @@ const RAIL_RETENTION_DISTANCE = 5;
 const EMPTY_PAGES: readonly never[] = [];
 
 interface UsePageSourceOptions<TPage extends PageMetadata> {
-  currentIndex: number;
   onPageResolveError?: (error: PageResolveError) => void;
   overscan: number;
   pageCount: number;
@@ -143,6 +142,12 @@ interface UsePageSourceOptions<TPage extends PageMetadata> {
 interface PageSource<TPage extends PageMetadata> {
   pages: readonly (TPage | undefined)[];
   resolveStore: PageResolveStore;
+  /**
+   * Asks for the pages around the ones from `firstIndex` to `lastIndex`, and
+   * forgets the ones out of reach. Call it from an effect: which pages those
+   * are can depend on `pages`, as the spread on screen does.
+   */
+  resolveAround: (firstIndex: number, lastIndex: number) => void;
 }
 
 /**
@@ -157,7 +162,6 @@ interface PageSource<TPage extends PageMetadata> {
  * usable.
  */
 export const usePageSource = <TPage extends PageMetadata>({
-  currentIndex,
   onPageResolveError,
   overscan,
   pageCount,
@@ -285,93 +289,95 @@ export const usePageSource = <TPage extends PageMetadata>({
 
   const hasResolver = resolvePage !== undefined;
 
-  useEffect(() => {
-    if (!hasResolver) {
-      return;
-    }
-
-    const pageWindow = (distance: number): Set<number> => {
-      const indices = new Set<number>();
-
-      for (
-        let index = Math.max(0, currentIndex - distance);
-        index <= Math.min(pageCount - 1, currentIndex + distance);
-        index += 1
-      ) {
-        indices.add(index);
+  const resolveAround = useCallback(
+    (firstIndex: number, lastIndex: number): void => {
+      if (!hasResolver) {
+        return;
       }
 
-      return indices;
-    };
+      const pageWindow = (distance: number): Set<number> => {
+        const indices = new Set<number>();
 
-    const resolveWindow = pageWindow(overscan);
-
-    // A page the rail still renders keeps its metadata even once it falls
-    // outside the resolve window, so a narrow window cannot turn the spread a
-    // page turn is leaving behind into pending placeholders.
-    const retainedWindow =
-      overscan >= RAIL_RETENTION_DISTANCE
-        ? resolveWindow
-        : pageWindow(RAIL_RETENTION_DISTANCE);
-
-    for (const [index, controller] of pageRequestsRef.current) {
-      if (!retainedWindow.has(index)) {
-        controller.abort();
-        pageRequestsRef.current.delete(index);
-      }
-    }
-
-    for (const index of settledIndicesRef.current) {
-      if (!retainedWindow.has(index)) {
-        settledIndicesRef.current.delete(index);
-      }
-    }
-
-    const leftRequestIndices = [...requestStatesRef.current.keys()].filter(
-      (index) => !retainedWindow.has(index)
-    );
-
-    if (leftRequestIndices.length > 0) {
-      // oxlint-disable-next-line react/set-state-in-effect -- A page leaving the window forgets its failure along with the request it aborts.
-      commitRequestStates((nextStates) => {
-        for (const index of leftRequestIndices) {
-          nextStates.delete(index);
+        for (
+          let index = Math.max(0, firstIndex - distance);
+          index <= Math.min(pageCount - 1, lastIndex + distance);
+          index += 1
+        ) {
+          indices.add(index);
         }
-      });
-    }
 
-    const expiredIndices = [...resolvedPagesRef.current.keys()].filter(
-      (index) => !retainedWindow.has(index)
-    );
+        return indices;
+      };
 
-    if (expiredIndices.length > 0) {
-      // oxlint-disable-next-line react/set-state-in-effect -- A page leaving the window must forget its metadata so it resolves again with a fresh URL.
-      commitResolvedPages((nextPages) => {
-        for (const index of expiredIndices) {
-          nextPages.delete(index);
+      const resolveWindow = pageWindow(overscan);
+
+      // A page the rail still renders keeps its metadata even once it falls
+      // outside the resolve window, so a narrow window cannot turn the spread a
+      // page turn is leaving behind into pending placeholders.
+      const retainedWindow =
+        overscan >= RAIL_RETENTION_DISTANCE
+          ? resolveWindow
+          : pageWindow(RAIL_RETENTION_DISTANCE);
+
+      for (const [index, controller] of pageRequestsRef.current) {
+        if (!retainedWindow.has(index)) {
+          controller.abort();
+          pageRequestsRef.current.delete(index);
         }
-      });
-    }
+      }
 
-    const pendingIndices = [...resolveWindow].filter(
-      (index) =>
-        pages[index] === undefined &&
-        !resolvedPagesRef.current.has(index) &&
-        !pageRequestsRef.current.has(index) &&
-        !settledIndicesRef.current.has(index)
-    );
+      for (const index of settledIndicesRef.current) {
+        if (!retainedWindow.has(index)) {
+          settledIndicesRef.current.delete(index);
+        }
+      }
 
-    void Promise.all(pendingIndices.map(resolvePageAt));
-  }, [
-    commitRequestStates,
-    commitResolvedPages,
-    currentIndex,
-    hasResolver,
-    overscan,
-    pageCount,
-    pages,
-    resolvePageAt,
-  ]);
+      const leftRequestIndices = [...requestStatesRef.current.keys()].filter(
+        (index) => !retainedWindow.has(index)
+      );
+
+      if (leftRequestIndices.length > 0) {
+        // oxlint-disable-next-line react/set-state-in-effect -- A page leaving the window forgets its failure along with the request it aborts.
+        commitRequestStates((nextStates) => {
+          for (const index of leftRequestIndices) {
+            nextStates.delete(index);
+          }
+        });
+      }
+
+      const expiredIndices = [...resolvedPagesRef.current.keys()].filter(
+        (index) => !retainedWindow.has(index)
+      );
+
+      if (expiredIndices.length > 0) {
+        // oxlint-disable-next-line react/set-state-in-effect -- A page leaving the window must forget its metadata so it resolves again with a fresh URL.
+        commitResolvedPages((nextPages) => {
+          for (const index of expiredIndices) {
+            nextPages.delete(index);
+          }
+        });
+      }
+
+      const pendingIndices = [...resolveWindow].filter(
+        (index) =>
+          pages[index] === undefined &&
+          !resolvedPagesRef.current.has(index) &&
+          !pageRequestsRef.current.has(index) &&
+          !settledIndicesRef.current.has(index)
+      );
+
+      void Promise.all(pendingIndices.map(resolvePageAt));
+    },
+    [
+      commitRequestStates,
+      commitResolvedPages,
+      hasResolver,
+      overscan,
+      pageCount,
+      pages,
+      resolvePageAt,
+    ]
+  );
 
   useEffect(
     () => () => {
@@ -405,5 +411,5 @@ export const usePageSource = <TPage extends PageMetadata>({
     [requestStates, retryPageResolution, sourcePages]
   );
 
-  return { pages: sourcePages, resolveStore };
+  return { pages: sourcePages, resolveAround, resolveStore };
 };

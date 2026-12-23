@@ -175,6 +175,25 @@ describe("lazy page metadata", () => {
     expect(result.current.pages[0]).toBeUndefined();
   });
 
+  it("resolves both the page being read and the one that opens its spread", async () => {
+    const resolvePage = vi.fn<PageResolver>((index) => makePage(index));
+
+    const { result } = renderViewerContext({
+      initialIndex: 3,
+      initialViewMode: "double",
+      pageCount: 20,
+      pageResolveOverscan: 0,
+      resolvePage,
+    });
+
+    await waitFor(() => {
+      expect(result.current.pages[3]).toBeDefined();
+    });
+
+    expect(result.current.currentIndex).toBe(2);
+    expect(resolvedIndices(resolvePage)).toStrictEqual([2, 3]);
+  });
+
   it("requires a page list or a page count", () => {
     // @ts-expect-error -- A viewer given a resolver alone would hold no pages.
     const resolverOnlyProps: ViewerProviderProps = {

@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type {
   Dispatch,
   JSX,
@@ -409,13 +409,11 @@ export const ViewerProvider = <TPage extends PageMetadata>({
     maxIndex
   );
 
-  // The pages around the position a scrub rests at are the ones on screen, so
-  // they are the ones resolved, whatever reading position the host holds.
-  const viewIndex =
-    scrubPosition === null ? readingIndex : Math.round(scrubPosition);
-
-  const { pages: sourcePages, resolveStore } = usePageSource({
-    currentIndex: viewIndex,
+  const {
+    pages: sourcePages,
+    resolveAround,
+    resolveStore,
+  } = usePageSource({
     overscan: clampInteger(pageResolveOverscan, 0, Number.MAX_SAFE_INTEGER),
     pageCount: totalPageCount,
     pages,
@@ -458,6 +456,16 @@ export const ViewerProvider = <TPage extends PageMetadata>({
     readingIndex,
     viewMode,
   });
+
+  // The pages around the position a scrub rests at are the ones on screen, so
+  // they are the ones resolved, whatever reading position the host holds.
+  const scrubIndex = scrubPosition === null ? null : Math.round(scrubPosition);
+  const firstViewIndex = scrubIndex ?? currentIndex;
+  const lastViewIndex = scrubIndex ?? readingIndex;
+
+  useEffect(() => {
+    resolveAround(firstViewIndex, lastViewIndex);
+  }, [firstViewIndex, lastViewIndex, resolveAround]);
 
   const { setValue: setPageFitMode, value: pageFitMode } =
     useControllableSetting(
