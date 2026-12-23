@@ -19,10 +19,10 @@ export const ControlsComicViewer = ({ pages }: ControlsComicViewerProps) => (
   <div className={styles.viewer} style={getViewerStyle(pages)}>
     <ComicViewer.Root className={styles.viewerContent} pages={pages}>
       <ComicViewer.Viewport />
-      <ComicViewer.Toolbar>
+      <ComicViewer.Toolbar className={styles.toolbar}>
         <ComicViewer.ViewModeToggle />
         <ComicViewer.ReadingDirectionToggle />
-        <ComicViewer.PageProgress>
+        <ComicViewer.PageProgress className={styles.pageProgress}>
           <ComicViewer.PageProgressSlider />
           <ComicViewer.PageStatus />
         </ComicViewer.PageProgress>

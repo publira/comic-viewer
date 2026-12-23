@@ -75,10 +75,11 @@ const SettingOptions = <TValue extends string>({
 /**
  * The reader-setting toggles of the library carry no look of their own, so this
  * demo dresses them as the pill the navigation buttons wear and lets
- * `aria-pressed` mark the setting the reader is on.
+ * `aria-pressed` mark the setting the reader is on. The `after` box makes a
+ * 44px target of the small pill, inside the space the margin reserves for it.
  */
 const settingToggleClassName =
-  "shrink-0 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-slate-100 outline-offset-2 outline-slate-100 transition hover:bg-black/80 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:bg-slate-100/25";
+  "relative my-2.5 min-w-11 shrink-0 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-slate-100 outline-offset-2 after:absolute after:inset-x-0 after:-inset-y-2.5 outline-slate-100 transition hover:bg-black/80 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:bg-slate-100/25";
 
 const navigationButtonClassName =
   "pointer-events-auto absolute top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/60 p-0 text-slate-100 shadow-lg outline-offset-2 outline-slate-100 transition hover:bg-black/80 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50";
@@ -160,7 +161,7 @@ export const SettingsReader = ({ pages }: SettingsReaderProps) => {
           </ComicViewer.Viewport>
           {/* The toolbar slides out of sight with the `aria-hidden` the viewer sets
               on it while the reader controls are at rest. */}
-          <ComicViewer.Toolbar className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center gap-2 bg-linear-to-t from-black/80 via-black/55 to-transparent px-3 pt-8 pb-3 transition duration-150 ease-out aria-hidden:translate-y-2 aria-hidden:opacity-0">
+          <ComicViewer.Toolbar className="absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-center gap-x-2 bg-linear-to-t from-black/80 via-black/55 to-transparent px-3 pt-8 pb-3 transition duration-150 ease-out aria-hidden:translate-y-2 aria-hidden:opacity-0">
             <ComicViewer.ViewModeToggle className={settingToggleClassName} />
             <ComicViewer.ReadingDirectionToggle
               className={settingToggleClassName}

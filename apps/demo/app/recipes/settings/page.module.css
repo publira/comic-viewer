@@ -28,6 +28,8 @@
 }
 
 .toolbar {
+  flex-wrap: wrap;
+  row-gap: 0;
   justify-content: center;
 }
 

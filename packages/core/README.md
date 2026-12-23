@@ -758,7 +758,7 @@ Like the navigation buttons they render a semantic `<button>` with a class name 
 - `ReadingDirectionToggle` switches between `"rtl"` and `"ltr"` and reports the current direction through `data-reading-direction`. Neither direction is the pressed state of the other, so its default label names the direction instead.
 - `PageFitModeToggle` sets `"height"`, `"width"`, or `"actual"`. Given a `mode` it selects that mode and reports through `aria-pressed` whether it is the current one, which composes into a group you build yourself; given none, a single button cycles through the three. Either way the current mode is on `data-page-fit-mode`.
 
-`default.css` gives them no more than the pill the navigation buttons wear when they sit inside `Toolbar`; style them with your own classes or utilities anywhere else.
+`default.css` gives them no more than the pill the navigation buttons wear when they sit inside `Toolbar`, with a touch target that reaches past the pill to 2.75rem; style them with your own classes or utilities anywhere else.
 
 Crossing the double-page threshold still sets the view mode, so a narrow viewport falls back to a single page and a wide one returns to a spread. A resize that leaves the threshold on the same side no longer overrides the mode, so a choice made through the toggle survives it.
 

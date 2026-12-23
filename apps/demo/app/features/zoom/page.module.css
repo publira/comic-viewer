@@ -46,7 +46,11 @@
 }
 
 .zoomButton {
+  position: relative;
   flex: 0 0 auto;
+  min-width: 2.75rem;
+  min-height: 1.5rem;
+  margin-block: 0.625rem;
   padding: 0.25rem 0.625rem;
   border: 0;
   border-radius: 999px;
@@ -55,6 +59,14 @@
   font: inherit;
   font-size: 0.8125rem;
   cursor: pointer;
+}
+
+/* A touch lands in the 2.75rem the margin reserves around the small pill. */
+.zoomButton::after {
+  position: absolute;
+  inset-block: -0.625rem;
+  inset-inline: 0;
+  content: "";
 }
 
 .zoomButton:disabled {
@@ -93,6 +105,7 @@
   .viewerContent .toolbar {
     flex-wrap: wrap;
     justify-content: center;
+    row-gap: 0;
   }
 
   .viewerContent .pageProgress {
