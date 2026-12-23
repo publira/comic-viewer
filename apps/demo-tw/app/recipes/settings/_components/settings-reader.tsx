@@ -127,51 +127,56 @@ export const SettingsReader = ({ pages }: SettingsReaderProps) => {
 
   return (
     <>
-      <section
-        aria-label="Comic reader"
-        className="aspect-[4/5] min-h-96 w-full overflow-hidden rounded-xl md:aspect-[8/5]"
-      >
-        <ComicViewer.Root
-          className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl bg-slate-950 text-slate-100 shadow-2xl shadow-slate-950/30"
-          onPageFitModeChange={setPageFitMode}
-          onReadingDirectionChange={setReadingDirection}
-          onViewModeChange={setViewMode}
-          pageFitMode={pageFitMode}
-          pages={pages}
-          readingDirection={readingDirection}
-          viewMode={viewMode}
+      {/* The reader takes its shape from the width it is given, not the window. */}
+      <div className="@container">
+        <section
+          aria-label="Comic reader"
+          className="aspect-[4/5] min-h-96 w-full overflow-hidden rounded-xl @3xl:aspect-[8/5]"
         >
-          {/* The track is three viewports wide and turns pages by translating itself.
+          <ComicViewer.Root
+            className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl bg-slate-950 text-slate-100 shadow-2xl shadow-slate-950/30"
+            onPageFitModeChange={setPageFitMode}
+            onReadingDirectionChange={setReadingDirection}
+            onViewModeChange={setViewMode}
+            pageFitMode={pageFitMode}
+            pages={pages}
+            readingDirection={readingDirection}
+            viewMode={viewMode}
+          >
+            {/* The track is three viewports wide and turns pages by translating itself.
               The page set, the slot, and the page each align the half of the spread they
               hold through the `data-page-side` attribute the rail reports. */}
-          <ComicViewer.Viewport className="group/viewport relative flex min-h-0 min-w-0 flex-1 touch-pan-y overflow-hidden data-[pannable]:cursor-grab data-[pannable]:touch-none data-[panning]:cursor-grabbing">
-            <ComicViewer.ViewportTrack className="flex h-full w-[300%] shrink-0 basis-[300%] [transform:translateX(calc(-33.3333%_+_var(--pcv-drag-offset)))] data-[dragging]:transition-none data-[transition-state=active]:transition-transform data-[transition-state=active]:duration-[260ms] data-[transition-state=active]:ease-out data-[transition-state=active]:data-[slide-direction=left]:[transform:translateX(calc(-66.6667%_+_var(--pcv-drag-offset)))] data-[transition-state=active]:data-[slide-direction=right]:[transform:translateX(var(--pcv-drag-offset))]">
-              {/* The pan and the zoom of a pinch gesture apply to the spread on screen. */}
-              <ComicViewer.ViewportPageSet className="flex h-full min-w-0 shrink-0 basis-1/3 data-[page-side=left]:justify-start data-[page-side=right]:justify-end data-[rail-slot=current]:[transform:translate(var(--pcv-pan-x,0),var(--pcv-pan-y,0))_scale(var(--pcv-zoom-scale,1))]">
-                {/* A page that is a whole spread on its own keeps both halves of the set,
+            <ComicViewer.Viewport className="group/viewport relative flex min-h-0 min-w-0 flex-1 touch-pan-y overflow-hidden data-[pannable]:cursor-grab data-[pannable]:touch-none data-[panning]:cursor-grabbing">
+              <ComicViewer.ViewportTrack className="flex h-full w-[300%] shrink-0 basis-[300%] [transform:translateX(calc(-33.3333%_+_var(--pcv-drag-offset)))] data-[dragging]:transition-none data-[transition-state=active]:transition-transform data-[transition-state=active]:duration-[260ms] data-[transition-state=active]:ease-out data-[transition-state=active]:data-[slide-direction=left]:[transform:translateX(calc(-66.6667%_+_var(--pcv-drag-offset)))] data-[transition-state=active]:data-[slide-direction=right]:[transform:translateX(var(--pcv-drag-offset))]">
+                {/* The pan and the zoom of a pinch gesture apply to the spread on screen. */}
+                <ComicViewer.ViewportPageSet className="flex h-full min-w-0 shrink-0 basis-1/3 data-[page-side=left]:justify-start data-[page-side=right]:justify-end data-[rail-slot=current]:[transform:translate(var(--pcv-pan-x,0),var(--pcv-pan-y,0))_scale(var(--pcv-zoom-scale,1))]">
+                  {/* A page that is a whole spread on its own keeps both halves of the set,
                     so the double-page basis it would otherwise take is given back to it. */}
-                <ComicViewer.ViewportPageSlot className="flex min-w-0 flex-1 items-center justify-center data-[page-side=left]:justify-end data-[page-side=right]:justify-start data-[view-mode=double]:max-w-1/2 data-[view-mode=double]:basis-1/2 data-[view-mode=double]:data-[page-layout=spread]:max-w-full data-[view-mode=double]:data-[page-layout=spread]:basis-full">
-                  <ComicViewer.ViewportPage className="flex h-full w-full min-w-0 items-center justify-center data-[page-side=left]:justify-end data-[page-side=right]:justify-start">
-                    {/* The page fit mode the viewport reports is what sizes the image. */}
-                    <ComicViewer.PageCanvas className="h-full max-w-full bg-slate-900 object-contain transition-[filter] duration-150 group-data-[page-fit-mode=actual]/viewport:h-auto group-data-[page-fit-mode=actual]/viewport:w-auto group-data-[page-fit-mode=actual]/viewport:max-w-none group-data-[page-fit-mode=width]/viewport:h-auto group-data-[page-fit-mode=width]/viewport:w-full group-data-[page-fit-mode=width]/viewport:max-w-none data-[placeholder]:brightness-75 data-[placeholder]:saturate-75" />
-                  </ComicViewer.ViewportPage>
-                </ComicViewer.ViewportPageSlot>
-              </ComicViewer.ViewportPageSet>
-            </ComicViewer.ViewportTrack>
-          </ComicViewer.Viewport>
-          {/* The toolbar slides out of sight with the `aria-hidden` the viewer sets
+                  <ComicViewer.ViewportPageSlot className="flex min-w-0 flex-1 items-center justify-center data-[page-side=left]:justify-end data-[page-side=right]:justify-start data-[view-mode=double]:max-w-1/2 data-[view-mode=double]:basis-1/2 data-[view-mode=double]:data-[page-layout=spread]:max-w-full data-[view-mode=double]:data-[page-layout=spread]:basis-full">
+                    <ComicViewer.ViewportPage className="flex h-full w-full min-w-0 items-center justify-center data-[page-side=left]:justify-end data-[page-side=right]:justify-start">
+                      {/* The page fit mode the viewport reports is what sizes the image. */}
+                      <ComicViewer.PageCanvas className="h-full max-w-full bg-slate-900 object-contain transition-[filter] duration-150 group-data-[page-fit-mode=actual]/viewport:h-auto group-data-[page-fit-mode=actual]/viewport:w-auto group-data-[page-fit-mode=actual]/viewport:max-w-none group-data-[page-fit-mode=width]/viewport:h-auto group-data-[page-fit-mode=width]/viewport:w-full group-data-[page-fit-mode=width]/viewport:max-w-none data-[placeholder]:brightness-75 data-[placeholder]:saturate-75" />
+                    </ComicViewer.ViewportPage>
+                  </ComicViewer.ViewportPageSlot>
+                </ComicViewer.ViewportPageSet>
+              </ComicViewer.ViewportTrack>
+            </ComicViewer.Viewport>
+            {/* The toolbar slides out of sight with the `aria-hidden` the viewer sets
               on it while the reader controls are at rest. */}
-          <ComicViewer.Toolbar className="absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-center gap-x-2 bg-linear-to-t from-black/80 via-black/55 to-transparent px-3 pt-8 pb-3 transition duration-150 ease-out aria-hidden:translate-y-2 aria-hidden:opacity-0">
-            <ComicViewer.ViewModeToggle className={settingToggleClassName} />
-            <ComicViewer.ReadingDirectionToggle
-              className={settingToggleClassName}
-            />
-            {/* Given no mode, the toggle cycles through the three. */}
-            <ComicViewer.PageFitModeToggle className={settingToggleClassName} />
-          </ComicViewer.Toolbar>
-          <PageNavigation />
-        </ComicViewer.Root>
-      </section>
+            <ComicViewer.Toolbar className="absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-center gap-x-2 bg-linear-to-t from-black/80 via-black/55 to-transparent px-3 pt-8 pb-3 transition duration-150 ease-out aria-hidden:translate-y-2 aria-hidden:opacity-0">
+              <ComicViewer.ViewModeToggle className={settingToggleClassName} />
+              <ComicViewer.ReadingDirectionToggle
+                className={settingToggleClassName}
+              />
+              {/* Given no mode, the toggle cycles through the three. */}
+              <ComicViewer.PageFitModeToggle
+                className={settingToggleClassName}
+              />
+            </ComicViewer.Toolbar>
+            <PageNavigation />
+          </ComicViewer.Root>
+        </section>
+      </div>
       <form aria-label="Reader settings" className="flex flex-wrap gap-3">
         <SettingOptions
           legend="Reading direction"

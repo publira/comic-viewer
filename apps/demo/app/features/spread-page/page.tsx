@@ -1,4 +1,5 @@
 import { ComicViewerDemo } from "#components/comic-viewer-demo";
+import { ResizableReader } from "#components/resizable-reader";
 import { spreadPageSamplePages } from "#components/sample-pages";
 import { SourceCodePanel } from "#components/source-code-panel";
 
@@ -33,7 +34,9 @@ export const Reader = () => (
 const SpreadPagePage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
-      <ComicViewerDemo pages={spreadPageSamplePages} />
+      <ResizableReader>
+        <ComicViewerDemo pages={spreadPageSamplePages} />
+      </ResizableReader>
       <section className={styles.description}>
         <h2>A page that is a whole spread</h2>
         <p>
@@ -47,11 +50,11 @@ const SpreadPagePage = () => (
           and 6 pair again exactly as they would in print.
         </p>
         <p>
-          Narrow the window until the reader falls back to a single page: the
-          spread is still shown whole, fitted to the width of the viewport, so a
-          phone reader never sees half a picture. Turning the page steps over it
-          as one unit in both modes, and the reading progress counts it as the
-          one page of the document that it is.
+          Pick a reader width of 640 px or less and the reader falls back to a
+          single page: the spread is still shown whole, fitted to the width of
+          the viewport, so a phone reader never sees half a picture. Turning the
+          page steps over it as one unit in both modes, and the reading progress
+          counts it as the one page of the document that it is.
         </p>
       </section>
       <SourceCodePanel code={sourceCode} />

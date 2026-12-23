@@ -93,3 +93,10 @@
     font-size: 1.3rem;
   }
 }
+
+/* A reader narrowed on its own takes the shape it has in a narrow window. */
+@container resizable-reader (max-width: 768px) {
+  .viewer {
+    aspect-ratio: var(--demo-single-page-aspect-ratio);
+  }
+}

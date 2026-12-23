@@ -1,4 +1,5 @@
 import { readDemoSource } from "#components/demo-source";
+import { ResizableReader } from "#components/resizable-reader";
 import { basicSamplePages } from "#components/sample-pages";
 import { SourceCodePanel } from "#components/source-code-panel";
 
@@ -12,7 +13,9 @@ const SettingsPage = async () => {
   return (
     <main className="min-h-screen bg-slate-100 px-5 py-10 text-slate-950 sm:px-8 dark:bg-slate-950 dark:text-slate-100">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-        <SettingsReader pages={basicSamplePages} />
+        <ResizableReader>
+          <SettingsReader pages={basicSamplePages} />
+        </ResizableReader>
         <section className="rounded-xl border border-slate-300 bg-white p-5 text-sm leading-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <h2 className="font-semibold">
             Hold the reader settings in the application
@@ -30,11 +33,12 @@ const SettingsPage = async () => {
           </p>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
             A controlled view mode is not switched for the viewport width. Pick
-            &ldquo;Double page&rdquo; and narrow the window: the reader falls
-            back to single pages while a spread does not fit, and the toolbar
-            toggle disables itself. The panel keeps &ldquo;Double page&rdquo;
-            selected, because the fallback is not reported as a change, and the
-            spread comes back once the window is wide enough again.
+            &ldquo;Double page&rdquo; and a reader width of 640 px or less: the
+            reader falls back to single pages while a spread does not fit, and
+            the toolbar toggle disables itself. The panel keeps &ldquo;Double
+            page&rdquo; selected, because the fallback is not reported as a
+            change, and the spread comes back once the reader is wide enough
+            again.
           </p>
         </section>
         <SourceCodePanel name={source.path}>{source.code}</SourceCodePanel>
