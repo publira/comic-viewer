@@ -8,7 +8,7 @@ The apex is the address that gets shared and typed from memory, so this page ans
 
 - What the library is, and the four things it does, taken from the repository `README.md`.
 - The install command and one minimal usage snippet.
-- Links to both demos, each with the line that says how they differ.
+- Links to both demos, once beside the introduction for visitors who want to try the reader first, and again further down with the line that says how they differ.
 - Links out to the GitHub repository, the npm package, and the usage reference.
 
 `packages/core/README.md` stays the single usage reference. This page carries one snippet and links to that reference rather than growing an API section of its own, which would drift away from the library the moment either one changes.
