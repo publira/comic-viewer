@@ -320,7 +320,12 @@
 .pcv-toolbar .pcv-view-mode-toggle,
 .pcv-toolbar .pcv-reading-direction-toggle,
 .pcv-toolbar .pcv-page-fit-mode-toggle {
+  position: relative;
+  box-sizing: border-box;
   flex: 0 0 auto;
+  min-width: 2.75rem;
+  min-height: 1.5rem;
+  margin-block: 0.625rem;
   padding: 0.25rem 0.625rem;
   border: 0;
   border-radius: 999px;
@@ -329,6 +334,17 @@
   font: inherit;
   font-size: 0.8125rem;
   cursor: pointer;
+}
+
+/* The pill stays small while a touch lands anywhere in the 2.75rem around it.
+   The block margin reserves that area, so wrapped rows never share it. */
+.pcv-toolbar .pcv-view-mode-toggle::after,
+.pcv-toolbar .pcv-reading-direction-toggle::after,
+.pcv-toolbar .pcv-page-fit-mode-toggle::after {
+  position: absolute;
+  inset-block: -0.625rem;
+  inset-inline: 0;
+  content: "";
 }
 
 .pcv-toolbar .pcv-view-mode-toggle[aria-pressed="true"],
@@ -385,14 +401,17 @@
 
 /* The slider paints the progress itself, from the share of the document its
    thumb rests at. The fill runs the way the reader turns pages, which is the
-   way the slider itself runs inside a toolbar that carries the direction. */
+   way the slider itself runs inside a toolbar that carries the direction.
+   The box is taller than the thumb to catch a touch near the track, and the
+   negative margin keeps the toolbar from growing with it. */
 .pcv-page-progress-slider {
   --pcv-page-progress-fill-direction: to right;
 
+  position: relative;
   display: block;
   width: 100%;
-  height: 0.875rem;
-  margin: 0;
+  height: 2.75rem;
+  margin: -0.9375rem 0;
   padding: 0;
   appearance: none;
   background: transparent;
@@ -408,10 +427,19 @@
   opacity: 0.5;
 }
 
+/* The ring follows the track, because the box around it is only hit area. */
 .pcv-page-progress-slider:focus-visible {
-  border-radius: 999px;
+  outline: none;
+}
+
+.pcv-page-progress-slider:focus-visible::-webkit-slider-runnable-track {
   outline: 2px solid var(--pcv-fg, #f3f3f3);
-  outline-offset: 4px;
+  outline-offset: 5px;
+}
+
+.pcv-page-progress-slider:focus-visible::-moz-range-track {
+  outline: 2px solid var(--pcv-fg, #f3f3f3);
+  outline-offset: 5px;
 }
 
 .pcv-page-progress-slider::-webkit-slider-runnable-track {
