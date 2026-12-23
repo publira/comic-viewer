@@ -53,12 +53,14 @@ const features = [
 const demos = [
   {
     description: "The viewer with the bundled default.css stylesheet.",
+    heroLabel: "Try the standard demo (bundled stylesheet)",
     href: "https://demo.comic-viewer.publira.dev/",
     title: "Standard demo",
   },
   {
     description:
       "The same viewer styled through Tailwind CSS utilities on the public primitives, without the stylesheet.",
+    heroLabel: "Try the Tailwind CSS demo",
     href: "https://demo-tw.comic-viewer.publira.dev/",
     title: "Tailwind CSS demo",
   },
@@ -90,6 +92,18 @@ const Home = () => (
         the viewport, the spreads, and the page pipeline, and leaves the look of
         the reader to the application around it.
       </p>
+      <ul className="flex flex-wrap gap-3">
+        {demos.map((demo) => (
+          <li key={demo.href}>
+            <a
+              className="border-border bg-card text-primary hover:border-primary hover:bg-accent hover:text-accent-foreground flex rounded-lg border px-4 py-3 text-sm leading-5 font-semibold shadow-sm transition"
+              href={demo.href}
+            >
+              {demo.heroLabel}
+            </a>
+          </li>
+        ))}
+      </ul>
     </header>
 
     <section aria-labelledby="features-heading" className="flex flex-col gap-4">
