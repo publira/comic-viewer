@@ -122,6 +122,7 @@ The viewport turns the page from a click near its left or right edge, a horizont
 
 - `edgeClick.ratio` is the share of the viewport width each edge takes, from `0` to `0.5`, and defaults to `0.3`. With `edgeClick.enabled` set to `false`, a click anywhere on the page toggles the [reader controls](#reader-control-visibility) instead.
 - The arrow keys answer only while the viewport is focused, so two viewers on one page never turn together and a key pressed elsewhere on the page keeps its usual meaning. A click or a tap on the viewport focuses it. `keyboard.scope: "global"` listens on the whole window instead, for a page that holds a single reader. Either way, a key pressed in a form field, a link, or a button inside a page is left to it.
+- <kbd>Tab</kbd> moves from the viewport to the controls of the pages on screen alone. The spreads the rail holds on either side stay mounted but `inert`, and when a turn moves a focused control off screen, the viewport takes the focus.
 - `keyboard.enabled: false` stops the arrow keys only. <kbd>Enter</kbd> and <kbd>Space</kbd> keep toggling the reader controls, so a keyboard can still reach them.
 - `swipe.enabled: false` neither drags the page rail nor turns the page from a swipe, while pinching and panning a zoomed page keep working.
 

@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import type { ReactElement, ReactNode } from "react";
 
 import { composeClassName } from "./class-names";
@@ -209,6 +209,17 @@ export const Viewport = (<TPage extends ViewerPage>({
     usesPageRail,
     viewMode,
   });
+
+  // A turn can leave the focus on a page that is now inert, where the browser
+  // would drop it and the arrow keys with it.
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    const inertAncestor = document.activeElement?.closest("[inert]");
+
+    if (inertAncestor && container?.contains(inertAncestor)) {
+      container.focus({ preventScroll: true });
+    }
+  }, [displayedIndex, slideDirection, transitionState]);
 
   return (
     <div

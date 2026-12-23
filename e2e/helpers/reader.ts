@@ -98,6 +98,27 @@ export const revealReaderControl = async (page: Page, name: string) => {
   return control;
 };
 
+/** Expects the spread on screen to fill the viewport, not scrolled aside. */
+export const expectSpreadAligned = async (page: Page) => {
+  await expect(page.locator(viewport)).toHaveAttribute(
+    "data-transition-state",
+    "idle"
+  );
+
+  expect(
+    await page.locator(viewport).evaluate((element) => element.scrollLeft)
+  ).toBe(0);
+
+  const viewportBox = await page.locator(viewport).boundingBox();
+  const pageSetBox = await page.locator(currentPageSet).boundingBox();
+
+  if (viewportBox === null || pageSetBox === null) {
+    throw new Error("The current spread was not laid out.");
+  }
+
+  expect(pageSetBox.x).toBeCloseTo(viewportBox.x, 0);
+};
+
 /** Turns to the next screen through the reader controls. */
 export const turnToNextScreen = async (page: Page, pageStatus: string) => {
   const nextPageButton = page.getByRole("button", { name: "Next page" });

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import {
   expectPageCount,
+  expectSpreadAligned,
   expectViewMode,
   turnThroughScreens,
   turnToNextScreen,
@@ -10,10 +11,14 @@ import {
   currentPageSet,
   endSlotPage,
   pageStatus,
+  progressSlider,
   startSlotPage,
+  viewport,
 } from "#helpers/selectors";
 
 const slotsDemo = "/features/slots";
+
+const firstPagesStatus = "Pages 1-2 of 7";
 
 test("turns through the start pages without counting them as pages", async ({
   page,
@@ -38,7 +43,7 @@ test("turns through the start pages without counting them as pages", async ({
   // they take in their slot rather than giving them page numbers.
   await expect(page.locator(pageStatus)).toHaveText("Start pages 1-2 of 2");
 
-  await turnToNextScreen(page, "Pages 1-2 of 7");
+  await turnToNextScreen(page, firstPagesStatus);
   await expect(page.locator(`${currentPageSet} ${startSlotPage}`)).toHaveCount(
     0
   );
@@ -51,7 +56,7 @@ test("pairs the first end page with the last page of an odd chapter", async ({
   await page.goto(slotsDemo);
 
   await turnThroughScreens(page, [
-    "Pages 1-2 of 7",
+    firstPagesStatus,
     "Pages 3-4 of 7",
     "Pages 5-6 of 7",
     "Page 7 of 7",
@@ -101,4 +106,52 @@ test("leaves a control on a slot page out of the page-turn edge", async ({
 
   await expect(startPage.getByText("Early access comes with")).toBeVisible();
   await expect(page.locator(pageStatus)).toHaveText("Start page 1 of 2");
+});
+
+test("tabs through the controls of the spread on screen alone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 900, width: 1280 });
+  await page.goto(slotsDemo);
+
+  const reader = page.locator(viewport);
+  const disclosure = reader.getByText("Why am I seeing this?");
+  // The slider is the first control after the viewport.
+  const slider = page.locator(progressSlider);
+
+  // A control on the spread on screen is reached and answers the keyboard.
+  await reader.focus();
+  await page.keyboard.press("Tab");
+  await expect(disclosure).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(reader.getByText("Early access comes with")).toBeVisible();
+
+  // The start pages now sit in the previous spread.
+  await turnToNextScreen(page, firstPagesStatus);
+  await expectSpreadAligned(page);
+  await reader.focus();
+  await page.keyboard.press("Tab");
+  await expect(reader).not.toBeFocused();
+  await expect(reader.locator(":focus")).toHaveCount(0);
+  await expectSpreadAligned(page);
+
+  await turnToNextScreen(page, "Pages 3-4 of 7");
+  await expectSpreadAligned(page);
+
+  // The end page and its link now sit in the next spread.
+  await turnToNextScreen(page, "Pages 5-6 of 7");
+  await expectSpreadAligned(page);
+  await slider.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(reader).toBeFocused();
+  await expectSpreadAligned(page);
+
+  await turnToNextScreen(page, "Page 7 of 7");
+  await expectSpreadAligned(page);
+  await slider.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(
+    reader.getByRole("link", { name: "Back to the first chapter" })
+  ).toBeFocused();
+  await expectSpreadAligned(page);
 });

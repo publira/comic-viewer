@@ -1182,6 +1182,19 @@ describe(Viewport, () => {
     expect(viewport).toHaveAttribute("tabindex", "0");
   });
 
+  it("keeps every spread but the one on screen inert", () => {
+    const { container } = renderViewport({ initialIndex: 1 });
+
+    const getInertSlots = () =>
+      [
+        ...container.querySelectorAll<HTMLElement>(
+          ".pcv-viewport-page-set[inert]"
+        ),
+      ].map((pageSet) => pageSet.dataset.railSlot);
+
+    expect(getInertSlots()).toStrictEqual(["previous", "next"]);
+  });
+
   it("takes an accessible name of its own", () => {
     render(
       <ViewerProvider pages={pages}>
