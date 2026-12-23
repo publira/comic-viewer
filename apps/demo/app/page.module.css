@@ -14,6 +14,27 @@
   gap: 20px;
 }
 
+.guide h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+}
+
+.guide dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.guide dt {
+  font-weight: 600;
+}
+
+.guide dd {
+  color: var(--demo-description-foreground);
+}
+
 .viewer {
   width: 100%;
   aspect-ratio: var(--demo-double-page-aspect-ratio);
@@ -54,6 +75,15 @@
 }
 
 @media (max-width: 768px) {
+  .guide dl {
+    grid-template-columns: 1fr;
+  }
+
+  /* The stacked guide would push the artwork off a phone screen. */
+  .guide + .viewer {
+    order: -1;
+  }
+
   .viewer {
     aspect-ratio: var(--demo-single-page-aspect-ratio);
     border-radius: 4px;
