@@ -150,6 +150,50 @@ describe("lazy page metadata", () => {
     expect(result.current.pages[0]).toBeUndefined();
   });
 
+  it("turns whole spreads after a spread page behind the reader is forgotten", async () => {
+    const { result } = renderViewerContext({
+      initialViewMode: "double",
+      pageCount: 20,
+      resolvePage: (index) =>
+        index === 0
+          ? { ...makePage(index), layout: "spread" }
+          : makePage(index),
+    });
+
+    await waitFor(() => {
+      expect(result.current.pages[0]).toBeDefined();
+    });
+
+    for (const expectedIndex of [1, 3, 5, 7, 9, 11]) {
+      act(() => {
+        result.current.goToNext();
+      });
+
+      expect(result.current.currentIndex).toBe(expectedIndex);
+    }
+
+    expect(result.current.pages[0]).toBeUndefined();
+  });
+
+  it("resolves both the page being read and the one that opens its spread", async () => {
+    const resolvePage = vi.fn<PageResolver>((index) => makePage(index));
+
+    const { result } = renderViewerContext({
+      initialIndex: 3,
+      initialViewMode: "double",
+      pageCount: 20,
+      pageResolveOverscan: 0,
+      resolvePage,
+    });
+
+    await waitFor(() => {
+      expect(result.current.pages[3]).toBeDefined();
+    });
+
+    expect(result.current.currentIndex).toBe(2);
+    expect(resolvedIndices(resolvePage)).toStrictEqual([2, 3]);
+  });
+
   it("requires a page list or a page count", () => {
     // @ts-expect-error -- A viewer given a resolver alone would hold no pages.
     const resolverOnlyProps: ViewerProviderProps = {

@@ -404,14 +404,15 @@ describe("viewer slot pages", () => {
     }
   });
 
-  it("steps back onto the first page from an index the spreads skip", () => {
-    // The reader sits between two spreads, so stepping back has to reach the
-    // page the spreads are counted from rather than the start page below it.
+  it("steps back onto the start page from the facing page of the first spread", () => {
+    // The first spread is already on screen, so stepping back leaves it.
     renderSlotViewer({ initialIndex: 1, initialViewMode: "double" });
+
+    expect(screen.getByTestId("current-index")).toHaveTextContent("0");
 
     pressViewportKey("ArrowRight");
 
-    expect(screen.getByTestId("current-index")).toHaveTextContent("0");
+    expect(screen.getByTestId("current-index")).toHaveTextContent("-1");
   });
 
   it("throws when a slot page is rendered outside the viewer", () => {
@@ -741,22 +742,21 @@ describe("viewer slot pages", () => {
     );
   });
 
-  it("keeps the state of an end page on screen through a turn back onto the spread it shares with another", () => {
+  it("keeps the state of an end page on screen through a switch to the spread it shares with another", () => {
     renderCountingViewer({
       documentPages: pages,
       endPageCount: 2,
       initialIndex: 5,
-      initialViewMode: "double",
+      initialViewMode: "single",
     });
+
+    // The last end page stands alone on screen, and the spread it belongs to
+    // pairs both end pages.
+    fireEvent.click(withinCurrentPageSet().getByRole("button"));
 
     act(() => {
       MockResizeObserver.trigger(1024);
     });
-    // The last end page stands alone on screen, and the spread before it
-    // pairs both end pages.
-    fireEvent.click(withinCurrentPageSet().getByRole("button"));
-
-    pressViewportKey("ArrowRight");
 
     expect(screen.getByTestId("current-index")).toHaveTextContent("4");
     expect(

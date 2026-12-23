@@ -199,6 +199,8 @@ export const usePageTurn = <TPage extends ViewerPage>({
   // A scrub leaves the rail wherever it was released, part of the way to the
   // next spread, and what follows moves it on from there rather than from rest.
   const endsScrubRef = useRef(false);
+  // How the pages were grouped when the rail last came to rest.
+  const groupingRef = useRef({ spreadStartIndex, viewMode });
   const isScrubbing = scrubSpread !== null && usesPageRail;
   const scrubIndex = scrubSpread?.index;
   const scrubFraction = scrubSpread?.fraction ?? 0;
@@ -322,8 +324,17 @@ export const usePageTurn = <TPage extends ViewerPage>({
     const endsScrub = endsScrubRef.current;
     endsScrubRef.current = false;
 
+    const isRegrouped =
+      groupingRef.current.spreadStartIndex !== spreadStartIndex ||
+      groupingRef.current.viewMode !== viewMode;
+
+    groupingRef.current = { spreadStartIndex, viewMode };
+
+    // Regrouping moves the index within the spread being read, which is not a
+    // page turn.
     const movesWithoutAnimation =
       !usesPageRail ||
+      isRegrouped ||
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
     if (displayedIndex === targetIndex) {

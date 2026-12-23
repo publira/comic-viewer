@@ -8,7 +8,7 @@ import type {
   ViewerPage,
   ViewerProviderProps,
 } from "./viewer-context";
-import { getScrubSpread } from "./viewer-spreads";
+import { getPreviousSpreadIndex, getScrubSpread } from "./viewer-spreads";
 
 const pages: ViewerPage[] = [
   { id: "p1", src: "page1.png", title: "Page 1" },
@@ -60,6 +60,17 @@ const CurrentIndexOutput = () => {
 
   return <output data-testid="current-index">{currentIndex}</output>;
 };
+
+/** A double-page reader opened on the fourth page, over a replaceable list. */
+const renderFacingPage = (currentPages: (ViewerPage | undefined)[]) => (
+  <ViewerProvider
+    initialIndex={3}
+    initialViewMode="double"
+    pages={currentPages}
+  >
+    <CurrentIndexOutput />
+  </ViewerProvider>
+);
 
 describe("ViewerProvider / useViewerContext", () => {
   it("initializes with correct default state", () => {
@@ -244,6 +255,7 @@ describe("ViewerProvider / useViewerContext", () => {
           initialIndex={1}
           initialViewMode="double"
           pages={pages.slice(0, 3)}
+          spreadStartIndex={1}
         >
           {children}
         </ViewerProvider>
@@ -509,6 +521,122 @@ describe("ViewerProvider / useViewerContext", () => {
     expect(goToNext).toHaveTextContent("3");
   });
 
+  it.each([
+    ["the first spread", 1, 0, pages, 0],
+    ["a page that opens a spread", 2, 0, pages, 2],
+    ["the cover before the spread start", 0, 1, pages, 0],
+    ["a spread counted from the spread start", 2, 1, pages, 1],
+    ["a page before a spread page", 1, 0, spreadPages, 0],
+    ["a spread page", 2, 0, spreadPages, 2],
+    ["a spread after a spread page", 4, 0, spreadPages, 3],
+  ])(
+    "shows %s when it switches to double-page mode",
+    (_description, index, spreadStartIndex, pageList, expectedIndex) => {
+      const onIndexChange = vi.fn<(index: number) => void>();
+
+      const { result } = renderHook(() => useViewerContext(), {
+        wrapper: makeWrapper({
+          initialIndex: index,
+          pages: pageList,
+          onIndexChange,
+          spreadStartIndex,
+        }),
+      });
+
+      act(() => {
+        result.current.setViewMode("double");
+      });
+
+      expect(result.current.currentIndex).toBe(expectedIndex);
+
+      act(() => {
+        result.current.setViewMode("single");
+      });
+
+      expect(result.current.currentIndex).toBe(index);
+      expect(onIndexChange).not.toHaveBeenCalled();
+    }
+  );
+
+  it("turns from the spread a facing page was shown in", () => {
+    const { result } = renderHook(() => useViewerContext(), {
+      wrapper: makeWrapper({ initialIndex: 1 }),
+    });
+
+    act(() => {
+      result.current.setViewMode("double");
+    });
+
+    act(() => {
+      result.current.goToNext();
+    });
+
+    expect(result.current.currentIndex).toBe(2);
+
+    act(() => {
+      result.current.setViewMode("single");
+    });
+
+    expect(result.current.currentIndex).toBe(2);
+  });
+
+  it("shows the spread of a controlled index in a controlled double-page mode", () => {
+    const onIndexChange = vi.fn<(index: number) => void>();
+
+    const renderControlled = (
+      currentIndex: number,
+      viewMode: "single" | "double"
+    ) => (
+      <ViewerProvider
+        currentIndex={currentIndex}
+        onIndexChange={onIndexChange}
+        pages={pages}
+        viewMode={viewMode}
+      >
+        <CurrentIndexOutput />
+      </ViewerProvider>
+    );
+
+    const { rerender } = render(renderControlled(1, "single"));
+
+    expect(screen.getByTestId("current-index")).toHaveTextContent("1");
+
+    rerender(renderControlled(1, "double"));
+
+    expect(screen.getByTestId("current-index")).toHaveTextContent("0");
+
+    rerender(renderControlled(3, "double"));
+
+    expect(screen.getByTestId("current-index")).toHaveTextContent("2");
+
+    rerender(renderControlled(3, "single"));
+
+    expect(screen.getByTestId("current-index")).toHaveTextContent("3");
+    expect(onIndexChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps the page being read on screen as the pages around it resolve", () => {
+    const { rerender } = render(renderFacingPage(pages));
+
+    expect(screen.getByTestId("current-index")).toHaveTextContent("2");
+
+    // The page before it turns out to be a spread, which shares its set with
+    // no other page.
+    rerender(renderFacingPage(spreadPages));
+
+    expect(screen.getByTestId("current-index")).toHaveTextContent("3");
+  });
+
+  it("keeps the spread on screen when a spread page far behind is forgotten", () => {
+    const { rerender } = render(renderFacingPage(spreadPages));
+
+    expect(screen.getByTestId("current-index")).toHaveTextContent("3");
+
+    rerender(renderFacingPage(pages));
+
+    expect(screen.getByTestId("current-index")).toHaveTextContent("3");
+  });
+
   it("setViewMode changes the view mode", () => {
     const { result } = renderHook(() => useViewerContext(), {
       wrapper: makeWrapper(),
@@ -645,6 +773,12 @@ describe("ViewerProvider / useViewerContext", () => {
     expect(() => {
       renderHook(() => useViewerContext());
     }).toThrow("useViewerContext must be used within a ViewerProvider");
+  });
+});
+
+describe(getPreviousSpreadIndex, () => {
+  it("stops at the spread start from an index the spreads skip", () => {
+    expect(getPreviousSpreadIndex(1, -1, 0, "double", pages)).toBe(0);
   });
 });
 

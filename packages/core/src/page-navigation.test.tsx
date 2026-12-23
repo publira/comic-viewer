@@ -166,7 +166,12 @@ describe(PageNavigation, () => {
 
   it("derives public progress-track values from the viewer state", () => {
     render(
-      <ViewerProvider pages={pages} initialIndex={1} initialViewMode="double">
+      <ViewerProvider
+        pages={pages}
+        initialIndex={1}
+        initialViewMode="double"
+        spreadStartIndex={1}
+      >
         <PageProgress>
           <PageProgressTrack data-testid="progress-track" />
         </PageProgress>

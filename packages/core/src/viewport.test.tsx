@@ -1111,7 +1111,7 @@ describe(Viewport, () => {
 
   it("renders only 1 page on the last page in double mode when no next page exists", () => {
     // pages[3] = p4 is the last page
-    renderViewport({ initialIndex: 3 });
+    renderViewport({ initialIndex: 3, spreadStartIndex: 1 });
 
     act(() => {
       MockResizeObserver.trigger(1024);
@@ -1125,6 +1125,7 @@ describe(Viewport, () => {
     const { container } = renderViewport({
       initialIndex: 3,
       initialReadingDirection: "rtl",
+      spreadStartIndex: 1,
     });
 
     act(() => {
@@ -1148,6 +1149,7 @@ describe(Viewport, () => {
     const { container } = renderViewport({
       initialIndex: 3,
       initialReadingDirection: "ltr",
+      spreadStartIndex: 1,
     });
 
     act(() => {

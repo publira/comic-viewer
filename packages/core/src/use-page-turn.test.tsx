@@ -228,6 +228,31 @@ describe(usePageTurn, () => {
     }
   });
 
+  it("regroups the page being read without turning the page", () => {
+    const { container } = render(
+      <ViewerProvider initialIndex={1} pages={pages}>
+        <Viewport />
+        <CurrentIndexIndicator />
+      </ViewerProvider>
+    );
+
+    const viewport = container.querySelector(".pcv-viewport");
+
+    for (const [width, index, pageCount] of [
+      [600, "1", "1"],
+      [1024, "0", "2"],
+      [600, "1", "1"],
+    ] as const) {
+      act(() => {
+        MockResizeObserver.trigger(width);
+      });
+
+      expect(screen.getByTestId("current-index")).toHaveTextContent(index);
+      expect(viewport).toHaveAttribute("data-page-count", pageCount);
+      expect(viewport).toHaveAttribute("data-transition-state", "idle");
+    }
+  });
+
   it("skips the slide when reduced motion is requested", () => {
     vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: true }));
 

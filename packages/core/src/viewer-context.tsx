@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type {
   Dispatch,
   JSX,
@@ -21,6 +21,7 @@ import { useReaderControls } from "./use-reader-controls";
 import {
   useScrubPosition,
   useSpreadNavigation,
+  useSpreadPosition,
   useViewerIndex,
 } from "./use-viewer-navigation";
 import { extractViewerSlotPages } from "./viewer-slot-pages";
@@ -114,6 +115,11 @@ export interface ViewerContextValue<TPage extends PageMetadata = ViewerPage> {
    * images fetched and decoded ahead of the reader in each direction.
    */
   imagePreloadSpreads: number;
+  /**
+   * The index of the first page on screen. In double-page mode it is the page
+   * that opens the spread, so it can be one lower than the index `goTo` or the
+   * `currentIndex` prop asked for.
+   */
   currentIndex: number;
   /**
    * Where a scrub, such as a drag of PageProgressSlider, rests, in navigable
@@ -257,7 +263,8 @@ export interface ViewerOptionsProps<TPage extends PageMetadata = ViewerPage> {
   plugins?: readonly ViewerPlugin[];
   /**
    * The controlled zero-based page index. When omitted, the viewer manages
-   * its own index, starting from `initialIndex`.
+   * its own index, starting from `initialIndex`. An index on the facing page
+   * of a double-page spread shows that spread without calling `onIndexChange`.
    */
   currentIndex?: number;
   initialIndex?: number;
@@ -389,7 +396,7 @@ export const ViewerProvider = <TPage extends PageMetadata>({
     totalPageCount
   );
 
-  const { currentIndex, goTo } = useViewerIndex({
+  const { currentIndex: readingIndex, goTo } = useViewerIndex({
     controlledIndex,
     initialIndex,
     maxIndex,
@@ -402,13 +409,11 @@ export const ViewerProvider = <TPage extends PageMetadata>({
     maxIndex
   );
 
-  // The pages around the position a scrub rests at are the ones on screen, so
-  // they are the ones resolved, whatever reading position the host holds.
-  const viewIndex =
-    scrubPosition === null ? currentIndex : Math.round(scrubPosition);
-
-  const { pages: sourcePages, resolveStore } = usePageSource({
-    currentIndex: viewIndex,
+  const {
+    pages: sourcePages,
+    resolveAround,
+    resolveStore,
+  } = usePageSource({
     overscan: clampInteger(pageResolveOverscan, 0, Number.MAX_SAFE_INTEGER),
     pageCount: totalPageCount,
     pages,
@@ -442,6 +447,25 @@ export const ViewerProvider = <TPage extends PageMetadata>({
     controlledViewMode === "double" && !isDoublePageAvailable
       ? "single"
       : requestedViewMode;
+
+  const currentIndex = useSpreadPosition({
+    pages: sourcePages,
+    spreadStartIndex: clampedSpreadStartIndex,
+    maxIndex,
+    minIndex,
+    readingIndex,
+    viewMode,
+  });
+
+  // The pages around the position a scrub rests at are the ones on screen, so
+  // they are the ones resolved, whatever reading position the host holds.
+  const scrubIndex = scrubPosition === null ? null : Math.round(scrubPosition);
+  const firstViewIndex = scrubIndex ?? currentIndex;
+  const lastViewIndex = scrubIndex ?? readingIndex;
+
+  useEffect(() => {
+    resolveAround(firstViewIndex, lastViewIndex);
+  }, [firstViewIndex, lastViewIndex, resolveAround]);
 
   const { setValue: setPageFitMode, value: pageFitMode } =
     useControllableSetting(
@@ -477,10 +501,10 @@ export const ViewerProvider = <TPage extends PageMetadata>({
   });
 
   useEndReached({
-    currentIndex,
+    currentIndex: readingIndex,
+    pageCount: totalPageCount,
     endReachedThreshold,
     onEndReached,
-    pageCount: totalPageCount,
   });
 
   const value = useMemo<ViewerContextValue<TPage>>(
