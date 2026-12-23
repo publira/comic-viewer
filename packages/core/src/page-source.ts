@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { Provider } from "react";
 
+import type { SpreadPageList } from "./page-spread";
 import type { PageMetadata, ViewerPage } from "./viewer-context";
 
 /** The context a page resolver receives with every request. */
@@ -130,6 +131,7 @@ export const DEFAULT_PAGE_RESOLVE_OVERSCAN = 4;
 const RAIL_RETENTION_DISTANCE = 5;
 
 const EMPTY_PAGES: readonly never[] = [];
+const FORGOTTEN_SPREAD_PAGE = { layout: "spread" } as const;
 
 interface UsePageSourceOptions<TPage extends PageMetadata> {
   onPageResolveError?: (error: PageResolveError) => void;
@@ -148,6 +150,11 @@ interface PageSource<TPage extends PageMetadata> {
    * are can depend on `pages`, as the spread on screen does.
    */
   resolveAround: (firstIndex: number, lastIndex: number) => void;
+  /**
+   * `pages` with the forgotten spread pages still marked as such, so that the
+   * pages after one keep their places in the spreads.
+   */
+  spreadPages: SpreadPageList;
 }
 
 /**
@@ -173,6 +180,11 @@ export const usePageSource = <TPage extends PageMetadata>({
   >(() => new Map());
 
   const resolvedPagesRef = useRef<ReadonlyMap<number, TPage>>(new Map());
+
+  // A layout does not expire the way a URL does, so it outlives the metadata.
+  const [spreadPageIndices, setSpreadPageIndices] = useState<
+    ReadonlySet<number>
+  >(() => new Set());
 
   const [requestStates, setRequestStates] = useState<
     ReadonlyMap<number, PageRequestState>
@@ -254,6 +266,23 @@ export const usePageSource = <TPage extends PageMetadata>({
 
         commitResolvedPages((nextPages) => {
           nextPages.set(index, page);
+        });
+        setSpreadPageIndices((indices) => {
+          const isSpread = page.layout === "spread";
+
+          if (indices.has(index) === isSpread) {
+            return indices;
+          }
+
+          const nextIndices = new Set(indices);
+
+          if (isSpread) {
+            nextIndices.add(index);
+          } else {
+            nextIndices.delete(index);
+          }
+
+          return nextIndices;
         });
       } catch (error) {
         if (controller.signal.aborted) {
@@ -406,10 +435,22 @@ export const usePageSource = <TPage extends PageMetadata>({
     );
   }, [hasResolver, pageCount, pages, resolvedPages]);
 
+  const spreadPages = useMemo<SpreadPageList>(
+    () =>
+      spreadPageIndices.size === 0
+        ? sourcePages
+        : sourcePages.map(
+            (page, index) =>
+              page ??
+              (spreadPageIndices.has(index) ? FORGOTTEN_SPREAD_PAGE : undefined)
+          ),
+    [sourcePages, spreadPageIndices]
+  );
+
   const resolveStore = useMemo(
     () => ({ pages: sourcePages, requestStates, retryPageResolution }),
     [requestStates, retryPageResolution, sourcePages]
   );
 
-  return { pages: sourcePages, resolveAround, resolveStore };
+  return { pages: sourcePages, resolveAround, resolveStore, spreadPages };
 };

@@ -1,8 +1,12 @@
 import { isSpreadPage } from "./page-spread";
-import type { SpreadPageList } from "./page-spread";
 import { selectSrcsetCandidate } from "./page-srcset";
 import type { SrcsetRequirement } from "./page-srcset";
-import type { PageFitMode, ViewerPage, ViewMode } from "./viewer-context";
+import type {
+  PageFitMode,
+  PageMetadata,
+  ViewerPage,
+  ViewMode,
+} from "./viewer-context";
 
 /** The measured viewport, in CSS pixels, and the density it is shown at. */
 export interface ViewportSize {
@@ -23,7 +27,7 @@ export interface PageImageRequest {
  */
 const getRenderedPageWidth = (
   index: number,
-  pages: SpreadPageList,
+  pages: readonly (PageMetadata | undefined)[],
   size: ViewportSize,
   pageFitMode: PageFitMode,
   viewMode: ViewMode
@@ -54,7 +58,7 @@ const getRenderedPageWidth = (
 /** Returns the size the page at `index` is about to be drawn at. */
 export const getPageRequirement = (
   index: number,
-  pages: SpreadPageList,
+  pages: readonly (PageMetadata | undefined)[],
   size: ViewportSize,
   pageFitMode: PageFitMode,
   viewMode: ViewMode

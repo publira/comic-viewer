@@ -5,7 +5,7 @@ import type { Mock, MockInstance } from "vitest";
 
 import type { ViewerPlugin } from "./plugin";
 import type { ViewportGestures } from "./use-viewport-gestures";
-import type { ReadingDirection } from "./viewer-context";
+import type { PageLayout, ReadingDirection } from "./viewer-context";
 import { ViewerProvider } from "./viewer-context";
 import { Viewport } from "./viewport";
 import { CurrentIndexIndicator } from "./viewport-test-components";
@@ -63,6 +63,7 @@ export class MockResizeObserver implements ResizeObserver {
 }
 
 export interface TestPage {
+  layout?: PageLayout;
   id: string;
   src: string;
   title: string;

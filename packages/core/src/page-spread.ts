@@ -1,11 +1,37 @@
-import type { PageMetadata } from "./viewer-context";
+import { createContext, useContext } from "react";
+import type { Provider } from "react";
+
+import type { PageLayout, PageMetadata } from "./viewer-context";
 
 /**
  * The page list a grouping is read from. An entry is `undefined` while the
- * page is unresolved, and an index outside the list belongs to a start or an
- * end page, neither of which can be a spread.
+ * layout of the page is unknown, and an index outside the list belongs to a
+ * start or an end page, neither of which can be a spread.
  */
-export type SpreadPageList = readonly (PageMetadata | undefined)[];
+export type SpreadPageList = readonly (
+  | PageMetadata
+  | { layout: PageLayout }
+  | undefined
+)[];
+
+const SpreadPagesContext = createContext<SpreadPageList | null>(null);
+
+export const SpreadPagesProvider: Provider<SpreadPageList | null> =
+  SpreadPagesContext.Provider;
+
+/**
+ * Reads the list to group pages by. Unlike the `pages` of the viewer context,
+ * it still holds the layout of a spread page whose metadata was forgotten.
+ */
+export const useSpreadPages = (): SpreadPageList => {
+  const spreadPages = useContext(SpreadPagesContext);
+
+  if (spreadPages === null) {
+    throw new Error("useSpreadPages must be used within a ViewerProvider");
+  }
+
+  return spreadPages;
+};
 
 /** Whether the page at an index fills a whole two-page spread on its own. */
 export const isSpreadPage = (index: number, pages: SpreadPageList): boolean =>

@@ -93,50 +93,38 @@ export const useSpreadPosition = ({
     viewMode: ViewMode;
   } | null>(null);
 
-  const getNextIndex = (index: number): number =>
-    index +
-    getVisiblePageCount(viewMode, index, maxIndex, spreadStartIndex, pages);
-
-  const isSameGrouping =
+  const isSettled =
     settled !== null &&
+    settled.readingIndex === readingIndex &&
     settled.spreadStartIndex === spreadStartIndex &&
     settled.viewMode === viewMode;
 
-  // The spread is not looked up again as `pages` changes: a spread page
-  // forgotten far behind the reader would shift the pages on screen. A page
-  // resolved as a spread page no longer shares the set it was in, though.
+  // A page resolved as a spread page behind the reader moves the ones after it
+  // into other spreads, which waits for the next turn rather than shifting the
+  // pages on screen. A spread page no longer shares the set it was in, though.
   if (
-    isSameGrouping &&
-    settled.readingIndex === readingIndex &&
-    readingIndex < getNextIndex(settled.spreadIndex)
+    isSettled &&
+    readingIndex <
+      settled.spreadIndex +
+        getVisiblePageCount(
+          viewMode,
+          settled.spreadIndex,
+          maxIndex,
+          spreadStartIndex,
+          pages
+        )
   ) {
     return settled.spreadIndex;
   }
 
-  // A turn from a settled spread lands on the page that opens the next one,
-  // which a lookup could miss for the same forgotten spread page.
-  const isPageTurn =
-    isSameGrouping &&
-    (readingIndex === getNextIndex(settled.spreadIndex) ||
-      readingIndex ===
-        getPreviousSpreadIndex(
-          settled.spreadIndex,
-          minIndex,
-          spreadStartIndex,
-          viewMode,
-          pages
-        ));
-
-  const spreadIndex = isPageTurn
-    ? readingIndex
-    : getSpreadIndex(
-        readingIndex,
-        minIndex,
-        maxIndex,
-        spreadStartIndex,
-        viewMode,
-        pages
-      );
+  const spreadIndex = getSpreadIndex(
+    readingIndex,
+    minIndex,
+    maxIndex,
+    spreadStartIndex,
+    viewMode,
+    pages
+  );
 
   setSettled({ readingIndex, spreadIndex, spreadStartIndex, viewMode });
 

@@ -173,6 +173,50 @@ describe("lazy page metadata", () => {
     }
 
     expect(result.current.pages[0]).toBeUndefined();
+
+    for (const expectedIndex of [9, 7, 5, 3, 1, 0]) {
+      act(() => {
+        result.current.goToPrev();
+      });
+
+      expect(result.current.currentIndex).toBe(expectedIndex);
+    }
+  });
+
+  it("groups by the layout a page is resolved with again", async () => {
+    let layout: "single" | "spread" = "spread";
+
+    const { result } = renderViewerContext({
+      initialViewMode: "double",
+      pageCount: 20,
+      resolvePage: (index) =>
+        index === 0 ? { ...makePage(index), layout } : makePage(index),
+    });
+
+    await waitFor(() => {
+      expect(result.current.pages[0]).toBeDefined();
+    });
+
+    act(() => {
+      result.current.goTo(11);
+    });
+    await waitFor(() => {
+      expect(result.current.pages[0]).toBeUndefined();
+    });
+
+    layout = "single";
+    act(() => {
+      result.current.goTo(0);
+    });
+    await waitFor(() => {
+      expect(result.current.pages[0]?.layout).toBe("single");
+    });
+
+    act(() => {
+      result.current.goToNext();
+    });
+
+    expect(result.current.currentIndex).toBe(2);
   });
 
   it("resolves both the page being read and the one that opens its spread", async () => {

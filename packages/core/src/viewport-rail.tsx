@@ -9,6 +9,7 @@ import type { CustomPropertyStyle } from "./custom-property-style";
 import { getPageResolveStatus, usePageResolveStore } from "./page-source";
 import type { PageResolveStatus } from "./page-source";
 import { isSpreadPage } from "./page-spread";
+import type { SpreadPageList } from "./page-spread";
 import { getPageImageKey } from "./use-viewport-images";
 import type { PageImage, PageLoadEntry } from "./use-viewport-images";
 import { getPageSide } from "./use-viewport-layout";
@@ -147,6 +148,7 @@ interface ViewportRailProps<TPage extends ViewerPage> {
   renderPendingPage: ((index: number) => ReactNode) | undefined;
   retryPage: (index: number) => void;
   slideDirection: PageTurnDirection | undefined;
+  spreadPages: SpreadPageList;
   spreadStartIndex: number;
   startPages: readonly ReactNode[];
   transitionState: PageTurnTransitionState;
@@ -174,6 +176,7 @@ export const ViewportRail = <TPage extends ViewerPage>({
   renderPendingPage,
   retryPage,
   slideDirection,
+  spreadPages,
   spreadStartIndex,
   startPages,
   transitionState,
@@ -188,13 +191,13 @@ export const ViewportRail = <TPage extends ViewerPage>({
   // alone.
   const getSide = (index: number): PageSide | undefined =>
     viewMode === "double"
-      ? getPageSide(index, spreadStartIndex, readingDirection, pages)
+      ? getPageSide(index, spreadStartIndex, readingDirection, spreadPages)
       : undefined;
 
   // A spread page reports its layout in both view modes, because it is the
   // width of two pages whether or not the other one is on screen.
   const getLayout = (index: number): "spread" | undefined =>
-    isSpreadPage(index, pages) ? "spread" : undefined;
+    isSpreadPage(index, spreadPages) ? "spread" : undefined;
 
   const pageIndicesBySlot = railSpreadIndices.map((spreadIndex) =>
     spreadIndex === undefined ? [] : getPageIndices(spreadIndex)

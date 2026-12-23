@@ -14,6 +14,7 @@ import {
   usePageSource,
 } from "./page-source";
 import type { PageResolveError, PageResolver } from "./page-source";
+import { SpreadPagesProvider } from "./page-spread";
 import type { ViewerPlugin } from "./plugin";
 import { useControllableSetting } from "./use-controllable-setting";
 import { useEndReached } from "./use-end-reached";
@@ -228,7 +229,8 @@ export interface ViewerOptionsProps<TPage extends PageMetadata = ViewerPage> {
    * asks only for pages within `pageResolveOverscan` of the current one, and
    * forgets a page once it is further away than both that window and the
    * pages the viewport can render, so a page returned to much later is
-   * resolved again with a fresh URL.
+   * resolved again with a fresh URL. Only whether it was a spread page is
+   * remembered, so the pages after it stay in the same spreads.
    */
   resolvePage?: PageResolver<TPage>;
   /**
@@ -413,6 +415,7 @@ export const ViewerProvider = <TPage extends PageMetadata>({
     pages: sourcePages,
     resolveAround,
     resolveStore,
+    spreadPages,
   } = usePageSource({
     overscan: clampInteger(pageResolveOverscan, 0, Number.MAX_SAFE_INTEGER),
     pageCount: totalPageCount,
@@ -449,7 +452,7 @@ export const ViewerProvider = <TPage extends PageMetadata>({
       : requestedViewMode;
 
   const currentIndex = useSpreadPosition({
-    pages: sourcePages,
+    pages: spreadPages,
     spreadStartIndex: clampedSpreadStartIndex,
     maxIndex,
     minIndex,
@@ -491,7 +494,7 @@ export const ViewerProvider = <TPage extends PageMetadata>({
     useReaderControls();
 
   const { goToNext, goToPrev } = useSpreadNavigation({
-    pages: sourcePages,
+    pages: spreadPages,
     spreadStartIndex: clampedSpreadStartIndex,
     currentIndex,
     goTo,
@@ -578,7 +581,9 @@ export const ViewerProvider = <TPage extends PageMetadata>({
       <ViewModeSwitchContext.Provider value={switchViewMode}>
         <ViewportZoomContext.Provider value={zoomStore}>
           <PageResolveStoreProvider value={resolveStore}>
-            {viewerChildren}
+            <SpreadPagesProvider value={spreadPages}>
+              {viewerChildren}
+            </SpreadPagesProvider>
           </PageResolveStoreProvider>
         </ViewportZoomContext.Provider>
       </ViewModeSwitchContext.Provider>
