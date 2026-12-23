@@ -1,3 +1,4 @@
+import { ResizableReader } from "#components/resizable-reader";
 import { basicSamplePages } from "#components/sample-pages";
 import { SourceCodePanel } from "#components/source-code-panel";
 
@@ -96,7 +97,9 @@ export const Reader = ({ pages }) => {
 const SettingsPage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
-      <SettingsComicViewer pages={basicSamplePages} />
+      <ResizableReader>
+        <SettingsComicViewer pages={basicSamplePages} />
+      </ResizableReader>
       <section className={styles.description}>
         <h2>Hold the reader settings in the application</h2>
         <p>
@@ -112,11 +115,12 @@ const SettingsPage = () => (
         </p>
         <p>
           A controlled view mode is not switched for the viewport width. Pick
-          &ldquo;Double page&rdquo; and narrow the window: the reader falls back
-          to single pages while a spread does not fit, and the toolbar toggle
-          disables itself. The panel keeps &ldquo;Double page&rdquo; selected,
-          because the fallback is not reported as a change, and the spread comes
-          back once the window is wide enough again.
+          &ldquo;Double page&rdquo; and a reader width of 640 px or less: the
+          reader falls back to single pages while a spread does not fit, and the
+          toolbar toggle disables itself. The panel keeps &ldquo;Double
+          page&rdquo; selected, because the fallback is not reported as a
+          change, and the spread comes back once the reader is wide enough
+          again.
         </p>
       </section>
       <SourceCodePanel code={sourceCode} />

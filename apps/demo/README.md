@@ -17,6 +17,10 @@ The demos are grouped by what each page teaches, and both applications expose th
 
 The flat paths these pages used to live at, such as `/spreads` or `/progress`, redirect to their grouped counterparts.
 
+## Reader width
+
+`/features/spread-page` and `/recipes/settings` have a **Reader width** control above the reader. It narrows the container of the reader independently of the window, and shows the resulting width and view mode. The viewer switches between single pages and spreads by itself. The control is `app/_components/resizable-reader.tsx`, which belongs to the demo page and is not part of the sample code.
+
 ## Scrambled page images
 
 `/recipes/scrambled` displays pages whose images reach the browser as shuffled tiles, and puts them back together without a canvas. It is built from the public API alone, in two steps.
