@@ -40,6 +40,14 @@ const FullscreenPage = async () => {
             the single- and double-page layouts follow the container into
             fullscreen and back out on their own.
           </p>
+          <p className="mt-2 text-slate-600 dark:text-slate-300">
+            A browser can refuse the change, in which case the promise of the
+            call rejects. The demo then says so in an alert inside the
+            container, where it is also visible in fullscreen, and the button
+            stays available for another try. Where the document may not use
+            fullscreen at all, the button is disabled and says that it is
+            unavailable.
+          </p>
         </section>
         <SourceCodePanel name={source.path}>{source.code}</SourceCodePanel>
       </div>

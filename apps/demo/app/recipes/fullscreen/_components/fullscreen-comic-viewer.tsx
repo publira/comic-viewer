@@ -9,6 +9,19 @@ import { getViewerStyle } from "#components/viewer-layout";
 
 import styles from "../page.module.css";
 
+const failureMessages = {
+  enter: "Full screen could not be opened. Please try again.",
+  exit: "Full screen could not be closed. Try again or press Esc.",
+};
+
+const getButtonLabel = (isFullscreen: boolean, isSupported: boolean | null) => {
+  if (isSupported === false) {
+    return "Full screen unavailable";
+  }
+
+  return isFullscreen ? "Exit full screen" : "Enter full screen";
+};
+
 interface FullscreenComicViewerProps {
   pages: readonly ViewerPage[];
 }
@@ -19,17 +32,8 @@ export const FullscreenComicViewer = ({
 }: FullscreenComicViewerProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const { isFullscreen, isSupported, toggleFullscreen } =
+  const { failedAction, isFullscreen, isSupported, toggleFullscreen } =
     useFullscreen(containerRef);
-
-  const handleToggle = async () => {
-    try {
-      await toggleFullscreen();
-    } catch {
-      // A browser that turns the request down leaves the reader as it is, so
-      // there is nothing to recover from here.
-    }
-  };
 
   return (
     // The container is the element handed to the screen, so the control stays
@@ -48,11 +52,16 @@ export const FullscreenComicViewer = ({
         aria-pressed={isFullscreen}
         className={styles.fullscreenButton}
         disabled={!isSupported}
-        onClick={handleToggle}
+        onClick={toggleFullscreen}
         type="button"
       >
-        {isFullscreen ? "Exit full screen" : "Enter full screen"}
+        {getButtonLabel(isFullscreen, isSupported)}
       </button>
+      {failedAction !== null && (
+        <p className={styles.fullscreenFailure} role="alert">
+          {failureMessages[failedAction]}
+        </p>
+      )}
     </div>
   );
 };

@@ -3,7 +3,7 @@
 import * as ComicViewer from "@publira/comic-viewer";
 import type { ViewerPage } from "@publira/comic-viewer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useCallback, useRef, useSyncExternalStore } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import type { RefObject } from "react";
 
 /**
@@ -23,17 +23,23 @@ const subscribeToNothing = () => () => {
   // The value is fixed for the lifetime of the document.
 };
 
-const isFullscreenEnabled = () => document.fullscreenEnabled;
+// Safari on iPhone leaves the property undefined.
+const isFullscreenEnabled = () => Boolean(document.fullscreenEnabled);
 
 /** Rendering happens on the server, where there is no Fullscreen API to ask. */
 const getServerSnapshot = () => false;
+const getServerSupport = () => null;
+
+type FullscreenAction = "enter" | "exit";
 
 interface Fullscreen {
+  /** The last change the browser refused, until a retry or a later change. */
+  failedAction: FullscreenAction | null;
   /** Whether the element behind the ref is the one currently filling the screen. */
   isFullscreen: boolean;
-  /** Whether this document is allowed to enter fullscreen at all. */
-  isSupported: boolean;
-  /** Enters fullscreen, or leaves it when an element already fills the screen. */
+  /** Whether this document may enter fullscreen, or null before hydration. */
+  isSupported: boolean | null;
+  /** Enters or leaves fullscreen. A refusal sets `failedAction`, not a rejection. */
   toggleFullscreen: () => Promise<void>;
 }
 
@@ -66,7 +72,11 @@ export const useFullscreen = (
   const isSupported = useSyncExternalStore(
     subscribeToNothing,
     isFullscreenEnabled,
-    getServerSnapshot
+    getServerSupport
+  );
+
+  const [refusedAction, setRefusedAction] = useState<FullscreenAction | null>(
+    null
   );
 
   const toggleFullscreen = useCallback(async () => {
@@ -76,16 +86,26 @@ export const useFullscreen = (
       return;
     }
 
-    if (document.fullscreenElement === null) {
-      await target.requestFullscreen();
+    const wasFullscreen = document.fullscreenElement === target;
 
-      return;
+    // Taking the message down first lets a second refusal be announced again.
+    setRefusedAction(null);
+
+    try {
+      await (wasFullscreen
+        ? document.exitFullscreen()
+        : target.requestFullscreen());
+    } catch {
+      setRefusedAction(wasFullscreen ? "exit" : "enter");
     }
-
-    await document.exitFullscreen();
   }, [targetRef]);
 
-  return { isFullscreen, isSupported, toggleFullscreen };
+  // A refusal is out of date once the document made the change after all, such
+  // as when Escape left fullscreen.
+  const failedAction =
+    refusedAction === (isFullscreen ? "exit" : "enter") ? refusedAction : null;
+
+  return { failedAction, isFullscreen, isSupported, toggleFullscreen };
 };
 
 const navigationButtonClassName =
@@ -117,6 +137,19 @@ const PageNavigation = () => {
   );
 };
 
+const failureMessages = {
+  enter: "Full screen could not be opened. Please try again.",
+  exit: "Full screen could not be closed. Try again or press Esc.",
+};
+
+const getButtonLabel = (isFullscreen: boolean, isSupported: boolean | null) => {
+  if (isSupported === false) {
+    return "Full screen unavailable";
+  }
+
+  return isFullscreen ? "Exit full screen" : "Enter full screen";
+};
+
 interface FullscreenReaderProps {
   pages: readonly ViewerPage[];
 }
@@ -125,17 +158,8 @@ interface FullscreenReaderProps {
 export const FullscreenReader = ({ pages }: FullscreenReaderProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const { isFullscreen, isSupported, toggleFullscreen } =
+  const { failedAction, isFullscreen, isSupported, toggleFullscreen } =
     useFullscreen(containerRef);
-
-  const handleToggle = async () => {
-    try {
-      await toggleFullscreen();
-    } catch {
-      // A browser that turns the request down leaves the reader as it is, so
-      // there is nothing to recover from here.
-    }
-  };
 
   return (
     // The container is the element handed to the screen, so the control stays
@@ -182,13 +206,21 @@ export const FullscreenReader = ({ pages }: FullscreenReaderProps) => {
       </ComicViewer.Root>
       <button
         aria-pressed={isFullscreen}
-        className="absolute end-3 top-3 z-20 rounded-full bg-black/60 px-3.5 py-1.5 text-sm font-semibold text-slate-100 shadow-lg outline-offset-2 outline-slate-100 transition hover:bg-black/80 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50"
+        className="absolute end-3 top-3 z-20 rounded-full bg-black/60 px-3.5 py-1.5 text-sm font-semibold text-slate-100 shadow-lg outline-offset-2 outline-slate-100 transition hover:bg-black/80 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-80"
         disabled={!isSupported}
-        onClick={handleToggle}
+        onClick={toggleFullscreen}
         type="button"
       >
-        {isFullscreen ? "Exit full screen" : "Enter full screen"}
+        {getButtonLabel(isFullscreen, isSupported)}
       </button>
+      {failedAction !== null && (
+        <p
+          className="pointer-events-none absolute end-3 top-14 z-20 max-w-[min(20rem,calc(100%-1.5rem))] rounded-lg bg-black/85 px-3.5 py-2 text-sm text-slate-100 shadow-lg"
+          role="alert"
+        >
+          {failureMessages[failedAction]}
+        </p>
+      )}
     </div>
   );
 };
