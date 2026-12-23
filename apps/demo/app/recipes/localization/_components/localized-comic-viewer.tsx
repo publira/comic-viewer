@@ -2,6 +2,7 @@
 
 import * as ComicViewer from "@publira/comic-viewer";
 import type { PageStatusValue, ViewerPage } from "@publira/comic-viewer";
+import { useMemo } from "react";
 
 import { getViewerStyle } from "#components/viewer-layout";
 
@@ -29,6 +30,13 @@ const formatPageStatus = ({
     ? `${firstPage} / ${pageCount} ページ`
     : `${firstPage}〜${lastPage} / ${pageCount} ページ`;
 };
+
+/**
+ * Names each page in Japanese. The viewer gives a page's `title` to its image
+ * as the accessible name, so the wording comes with the page metadata.
+ */
+const localizePageTitles = (pages: readonly ViewerPage[]): ViewerPage[] =>
+  pages.map((page, index) => ({ ...page, title: `${index + 1}ページ` }));
 
 /**
  * The page-turn buttons, named in Japanese. Giving them children replaces the
@@ -64,19 +72,27 @@ interface LocalizedComicViewerProps {
   pages: readonly ViewerPage[];
 }
 
-/** Renders a reader whose controls speak Japanese. */
-export const LocalizedComicViewer = ({ pages }: LocalizedComicViewerProps) => (
-  // `lang` tells a screen reader which voice to read the labels in.
-  <div className={styles.viewer} lang="ja" style={getViewerStyle(pages)}>
-    <ComicViewer.Root className={styles.viewerContent} pages={pages}>
-      <ComicViewer.Viewport aria-label="漫画のページ" />
-      <ComicViewer.Toolbar>
-        <ComicViewer.PageProgress aria-label="読書の進み具合">
-          <ComicViewer.PageProgressSlider format={formatPageStatus} />
-          <ComicViewer.PageStatus format={formatPageStatus} />
-        </ComicViewer.PageProgress>
-      </ComicViewer.Toolbar>
-      <PageNavigation />
-    </ComicViewer.Root>
-  </div>
-);
+/** Renders a reader whose controls and page images speak Japanese. */
+export const LocalizedComicViewer = ({ pages }: LocalizedComicViewerProps) => {
+  const localizedPages = useMemo(() => localizePageTitles(pages), [pages]);
+
+  return (
+    // `lang` tells a screen reader which voice to read the labels in.
+    <div
+      className={styles.viewer}
+      lang="ja"
+      style={getViewerStyle(localizedPages)}
+    >
+      <ComicViewer.Root className={styles.viewerContent} pages={localizedPages}>
+        <ComicViewer.Viewport aria-label="漫画のページ" />
+        <ComicViewer.Toolbar>
+          <ComicViewer.PageProgress aria-label="読書の進み具合">
+            <ComicViewer.PageProgressSlider format={formatPageStatus} />
+            <ComicViewer.PageStatus format={formatPageStatus} />
+          </ComicViewer.PageProgress>
+        </ComicViewer.Toolbar>
+        <PageNavigation />
+      </ComicViewer.Root>
+    </div>
+  );
+};
