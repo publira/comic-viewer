@@ -3,7 +3,11 @@ import { useCallback, useState } from "react";
 import { clampInteger } from "./clamp-integer";
 import type { SpreadPageList } from "./page-spread";
 import type { ViewMode } from "./viewer-context";
-import { getPreviousSpreadIndex, getVisiblePageCount } from "./viewer-spreads";
+import {
+  getPreviousSpreadIndex,
+  getSpreadIndex,
+  getVisiblePageCount,
+} from "./viewer-spreads";
 
 interface UseViewerIndexOptions {
   controlledIndex: number | undefined;
@@ -57,6 +61,73 @@ export const useViewerIndex = ({
   );
 
   return { currentIndex, goTo };
+};
+
+interface UseSpreadPositionOptions {
+  maxIndex: number;
+  minIndex: number;
+  pages: SpreadPageList;
+  /** The page being read, which can be the facing page of a spread. */
+  readingIndex: number;
+  spreadStartIndex: number;
+  viewMode: ViewMode;
+}
+
+/**
+ * Returns the index the page being read is shown from: the page that opens its
+ * spread in double-page mode, and the page itself otherwise. The page being
+ * read is kept as it is, so returning to single pages shows it again.
+ */
+export const useSpreadPosition = ({
+  maxIndex,
+  minIndex,
+  pages,
+  readingIndex,
+  spreadStartIndex,
+  viewMode,
+}: UseSpreadPositionOptions): number => {
+  const [settled, setSettled] = useState<{
+    readingIndex: number;
+    spreadIndex: number;
+    spreadStartIndex: number;
+    viewMode: ViewMode;
+  } | null>(null);
+
+  let spreadIndex = settled?.spreadIndex ?? readingIndex;
+
+  // The spread is not looked up again as `pages` changes: a spread page
+  // forgotten far behind the reader would shift the pages on screen.
+  if (
+    settled === null ||
+    settled.readingIndex !== readingIndex ||
+    settled.spreadStartIndex !== spreadStartIndex ||
+    settled.viewMode !== viewMode
+  ) {
+    spreadIndex = getSpreadIndex(
+      readingIndex,
+      minIndex,
+      maxIndex,
+      spreadStartIndex,
+      viewMode,
+      pages
+    );
+
+    setSettled({ readingIndex, spreadIndex, spreadStartIndex, viewMode });
+  }
+
+  const lastVisibleIndex =
+    spreadIndex +
+    getVisiblePageCount(
+      viewMode,
+      spreadIndex,
+      maxIndex,
+      spreadStartIndex,
+      pages
+    ) -
+    1;
+
+  // A page resolved as a spread page no longer shares the set it was in.
+  return lastVisibleIndex < readingIndex ? readingIndex : spreadIndex;
 };
 
 interface UseSpreadNavigationOptions extends ViewerIndex {
