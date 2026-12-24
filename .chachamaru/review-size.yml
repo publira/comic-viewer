@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://chachamaru.publira.dev/schemas/review-size/v1.json
+#
+# What a changed line of each file weighs in the size/* label that Chachamaru
+# gives a pull request. The first entry that matches a file wins, and a file
+# without a match weighs 1.
+weights:
+  # Lock files and release metadata: written by a tool, read by nobody.
+  - coefficient: 0
+    paths:
+      - pnpm-lock.yaml
+      - skills-lock.json
+      - .devcontainer/devcontainer-lock.json
+      - packages/core/CHANGELOG.md
+      - .release-please-manifest.json
+  # The sample comic, drawn by apps/demo/scripts/generate-sample-comic.ts.
+  - coefficient: 0
+    paths:
+      - apps/*/public/sample-comic/**
+      - apps/*/app/_components/sample-comic-placeholders.ts
+  # Other artwork of the demos.
+  - coefficient: 0.2
+    paths:
+      - apps/*/public/**
+  # Documentation.
+  - coefficient: 0.3
+    paths:
+      - "**/*.md"
+  # Tests and their helpers.
+  - coefficient: 0.5
+    paths:
+      - "**/*.test.ts"
+      - "**/*.test.tsx"
+      - packages/core/src/test-setup.ts
+      - packages/core/src/viewport-test-*.tsx
+      - e2e/**
+  # The demos and the landing page, which are not published. The two demos show
+  # most examples twice.
+  - coefficient: 0.7
+    paths:
+      - apps/**
