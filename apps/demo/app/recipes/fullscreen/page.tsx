@@ -1,4 +1,4 @@
-import { basicSamplePages } from "#components/sample-pages";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { FullscreenComicViewer } from "./_components/fullscreen-comic-viewer";
@@ -118,7 +118,7 @@ export const Reader = ({ pages }) => {
 const FullscreenPage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
-      <FullscreenComicViewer pages={basicSamplePages} />
+      <PageSetReader list="readable" reader={FullscreenComicViewer} />
       <section className={styles.description}>
         <h2>Fullscreen reading</h2>
         <p>

@@ -1,5 +1,5 @@
 import { readDemoSource } from "#components/demo-source";
-import { basicSamplePages } from "#components/sample-pages";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { FullscreenReader } from "./_components/fullscreen-reader";
@@ -16,7 +16,7 @@ const FullscreenPage = async () => {
           aria-label="Comic reader"
           className="aspect-[4/5] min-h-96 w-full md:aspect-[8/5]"
         >
-          <FullscreenReader pages={basicSamplePages} />
+          <PageSetReader list="readable" reader={FullscreenReader} />
         </section>
         <section className="rounded-xl border border-slate-300 bg-white p-5 text-sm leading-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <h2 className="font-semibold">Fullscreen reading</h2>

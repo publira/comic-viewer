@@ -1,7 +1,7 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage } from "@publira/comic-viewer";
+import type { ReadingDirection, ViewerPage } from "@publira/comic-viewer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 /**
@@ -90,15 +90,20 @@ const PageNavigation = () => {
 
 interface DecryptedReaderProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /**
  * A plugin changes how a page is fetched and transformed, never how it is
  * styled, so the tree below is the one the entry point is built from.
  */
-export const DecryptedReader = ({ pages }: DecryptedReaderProps) => (
+export const DecryptedReader = ({
+  pages,
+  readingDirection,
+}: DecryptedReaderProps) => (
   <ComicViewer.Root
     className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl bg-slate-950 text-slate-100 shadow-2xl shadow-slate-950/30"
+    initialReadingDirection={readingDirection}
     pages={pages}
     plugins={[encryptedJpegPlugin]}
   >

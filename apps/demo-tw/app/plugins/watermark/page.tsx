@@ -1,5 +1,5 @@
 import { readDemoSource } from "#components/demo-source";
-import { basicSamplePages } from "#components/sample-pages";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { WatermarkedReader } from "./_components/watermark-reader";
@@ -16,7 +16,7 @@ const WatermarkPluginDemoPage = async () => {
           aria-label="Comic reader"
           className="aspect-[4/5] min-h-96 w-full overflow-hidden rounded-xl md:aspect-[8/5]"
         >
-          <WatermarkedReader pages={basicSamplePages} />
+          <PageSetReader list="readable" reader={WatermarkedReader} />
         </section>
         <section className="rounded-xl border border-slate-300 bg-white p-5 text-sm leading-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <h2 className="font-semibold">Text watermark plugin sample</h2>
@@ -24,7 +24,7 @@ const WatermarkPluginDemoPage = async () => {
             The <code>afterDecode</code> hook draws a text watermark onto every
             page after the viewer has decoded it. It hands back the image it
             drew, so the page reaches the canvas without the second decode and
-            the lossy re-encode that transforming the fetched JPEG would cost.
+            the lossy re-encode that transforming the fetched file would cost.
           </p>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
             A plugin changes how a page is fetched and transformed, never how it

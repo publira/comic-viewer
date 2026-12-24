@@ -1,12 +1,9 @@
 import { readDemoSource } from "#components/demo-source";
-import { basicSamplePages } from "#components/sample-pages";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { SlotReader } from "./_components/slot-reader";
-
-// The odd total leaves the last page without a facing page, so the end page
-// pairs with it instead of arriving on a spread of its own.
-const slotSamplePages = basicSamplePages.slice(0, 7);
+import { EndPagesNotes, FirstSpreadStatus } from "./_components/slots-notes";
 
 const SlotsPage = async () => {
   const source = await readDemoSource(
@@ -20,7 +17,7 @@ const SlotsPage = async () => {
           aria-label="Comic reader"
           className="aspect-[4/5] min-h-96 w-full overflow-hidden rounded-xl md:aspect-[8/5]"
         >
-          <SlotReader pages={slotSamplePages} />
+          <PageSetReader list="slots" reader={SlotReader} />
         </section>
         <section className="rounded-xl border border-slate-300 bg-white p-5 text-sm leading-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <h2 className="font-semibold">Pages around the chapter</h2>
@@ -28,10 +25,10 @@ const SlotsPage = async () => {
             <code>StartPage</code> and <code>EndPage</code> put content of your
             own at the two ends of the reading sequence, as many of them at each
             end as you write, and none of them is counted as a page: the
-            progress reads <code>Pages 1-2 of 7</code> on the first spread of
-            the chapter. This reader counts the spreads from the first start
-            page with <code>spreadStartIndex=&#123;-2&#125;</code>, so the two
-            opening pages face each other. They carry the same{" "}
+            progress reads <FirstSpreadStatus /> on the first spread of the
+            chapter. This reader counts the spreads from the first start page
+            with <code>spreadStartIndex=&#123;-2&#125;</code>, so the two
+            opening pages face each other. <EndPagesNotes /> They carry the same{" "}
             <code>data-page-side</code> attribute as a page, so the same
             variants keep them on the half of the spread they belong to, and a{" "}
             <code>data-slot-page</code> attribute of their own for the place

@@ -1,10 +1,8 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage } from "@publira/comic-viewer";
+import type { ReadingDirection, ViewerPage } from "@publira/comic-viewer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-
-import { basicSamplePages } from "#components/sample-pages";
 
 const navigationButtonClassName =
   "pointer-events-auto absolute top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/60 p-0 text-slate-100 shadow-lg outline-offset-2 outline-slate-100 transition hover:bg-black/80 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50";
@@ -35,32 +33,38 @@ const PageNavigation = () => {
   );
 };
 
-const srcsetPageUrl = (pageNumber: number, width: number): string =>
-  `/srcset-pages/page-${pageNumber}-${width}w.jpg`;
-
-/**
- * Each page lists three widths in the `srcset` microsyntax of `<img>`, with
- * `src` as the fallback. The viewer fetches the smallest one that covers the
- * width it draws the page at, and a larger one once the page grows past it.
- */
-const srcsetDocument: ViewerPage[] = basicSamplePages
-  .slice(0, 8)
-  .map((page, index) => ({
-    ...page,
-    src: srcsetPageUrl(index + 1, 800),
-    srcset: [400, 800, 1600]
-      .map((width) => `${srcsetPageUrl(index + 1, width)} ${width}w`)
-      .join(", "),
-  }));
+interface SrcsetReaderProps {
+  pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
+}
 
 /**
  * Nothing about this reader is particular to `srcset`: the viewer measures the
- * viewport it is given, so the same tree serves every rendition.
+ * viewport it is given, so the same tree serves every rendition. The page list
+ * is what names them. Each page lists its widths in the `srcset` microsyntax of
+ * `<img>`, with `src` as the fallback:
+ *
+ *     {
+ *       height: 1000,
+ *       id: "page-1",
+ *       src: "/pages/1-800w.jpg",
+ *       srcset:
+ *         "/pages/1-400w.jpg 400w, /pages/1-800w.jpg 800w, /pages/1-1600w.jpg 1600w",
+ *       title: "Page 1",
+ *       width: 800,
+ *     }
+ *
+ * The viewer fetches the smallest one that covers the width it draws the page
+ * at, and a larger one once the page grows past it.
  */
-export const SrcsetReader = () => (
+export const SrcsetReader = ({
+  pages,
+  readingDirection,
+}: SrcsetReaderProps) => (
   <ComicViewer.Root
     className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl bg-slate-950 text-slate-100 shadow-2xl shadow-slate-950/30"
-    pages={srcsetDocument}
+    initialReadingDirection={readingDirection}
+    pages={pages}
   >
     {/* The track is three viewports wide and turns pages by translating itself.
         The page set, the slot, and the page each align the half of the spread they

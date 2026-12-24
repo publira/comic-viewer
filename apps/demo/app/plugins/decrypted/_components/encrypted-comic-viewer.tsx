@@ -1,7 +1,7 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage } from "@publira/comic-viewer";
+import type { ReadingDirection, ViewerPage } from "@publira/comic-viewer";
 
 import { getViewerStyle } from "#components/viewer-layout";
 
@@ -65,12 +65,17 @@ const plugins = [encryptedJpegPlugin] as const;
 
 interface EncryptedComicViewerProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /** Renders the decrypting plugin demo with the shared canvas viewer. */
-export const EncryptedComicViewer = ({ pages }: EncryptedComicViewerProps) => (
+export const EncryptedComicViewer = ({
+  pages,
+  readingDirection,
+}: EncryptedComicViewerProps) => (
   <div className={styles.viewer} style={getViewerStyle(pages)}>
     <ComicViewer.Root
+      initialReadingDirection={readingDirection}
       pages={pages}
       plugins={plugins}
       className={styles.viewerContent}

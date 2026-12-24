@@ -1,5 +1,5 @@
 import { ComicViewerDemo } from "#components/comic-viewer-demo";
-import { srcsetSamplePages } from "#components/sample-pages";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import styles from "./page.module.css";
@@ -32,7 +32,7 @@ export const Reader = () => (
 const SrcsetPage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
-      <ComicViewerDemo pages={srcsetSamplePages} />
+      <PageSetReader list="srcset" reader={ComicViewerDemo} />
       <section className={styles.description}>
         <h2>Renditions from a srcset</h2>
         <p>

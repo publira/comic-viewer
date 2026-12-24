@@ -1,9 +1,9 @@
-import Link from "next/link";
-
-import { basicSamplePages } from "#components/sample-pages";
+import { DemoLink } from "#components/demo-link";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { CompleteComicViewer } from "./_components/complete-comic-viewer";
+import { UnreliablePageNumber } from "./_components/complete-reader-notes";
 
 import styles from "./page.module.css";
 
@@ -310,15 +310,19 @@ export const Reader = ({ documentId, pages }) => {
 const CompleteReaderPage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
-      <CompleteComicViewer pages={basicSamplePages} />
+      <PageSetReader
+        documentId="complete-reader-sample"
+        list="readable"
+        reader={CompleteComicViewer}
+      />
       <section className={styles.description}>
         <h2>A complete reader</h2>
         <p>
           This reader carries one session from start to finish. Tap the page to
           show its controls, then turn pages, change the layout, zoom in, and
-          fill the screen. The first request for Page 7 is made to fail, so that
-          you can retry it in place. Reload at any point, and the reader opens
-          where you left it.
+          fill the screen. The first request for Page <UnreliablePageNumber />{" "}
+          is made to fail, so that you can retry it in place. Reload at any
+          point, and the reader opens where you left it.
         </p>
         <p>The application owns three pieces of state:</p>
         <ul>
@@ -326,7 +330,7 @@ const CompleteReaderPage = () => (
             The <strong>reading position</strong>, passed as{" "}
             <code>currentIndex</code> and saved from <code>onIndexChange</code>.
             It is stored under a key of its own, apart from the{" "}
-            <Link href="/recipes/progress">Progress</Link> recipe.
+            <DemoLink href="/recipes/progress">Progress</DemoLink> recipe.
           </li>
           <li>
             The <strong>view mode</strong>, passed as <code>viewMode</code>. The
@@ -340,8 +344,8 @@ const CompleteReaderPage = () => (
             because the reader can also leave with <kbd>Esc</kbd>. The button is
             left out where the browser does not support fullscreen, and
             everything else works the same. A refused change is reported in an
-            alert, as in the <Link href="/recipes/fullscreen">Fullscreen</Link>{" "}
-            recipe.
+            alert, as in the{" "}
+            <DemoLink href="/recipes/fullscreen">Fullscreen</DemoLink> recipe.
           </li>
         </ul>
         <p>
@@ -350,7 +354,7 @@ const CompleteReaderPage = () => (
           also tracks which images failed, and <code>usePageLoadState</code>{" "}
           gives the page template the error and the <code>retry</code> function.
           To hold the other settings in the application as well, follow the{" "}
-          <Link href="/recipes/settings">Settings</Link> recipe.
+          <DemoLink href="/recipes/settings">Settings</DemoLink> recipe.
         </p>
       </section>
       <SourceCodePanel code={sourceCode} />

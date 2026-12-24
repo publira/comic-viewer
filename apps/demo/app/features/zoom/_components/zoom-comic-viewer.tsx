@@ -1,7 +1,7 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage } from "@publira/comic-viewer";
+import type { ReadingDirection, ViewerPage } from "@publira/comic-viewer";
 
 import { getViewerStyle } from "#components/viewer-layout";
 
@@ -55,12 +55,20 @@ const ZoomControls = () => {
 
 interface ZoomComicViewerProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /** Renders a reader whose toolbar zooms the spread through the viewer context. */
-export const ZoomComicViewer = ({ pages }: ZoomComicViewerProps) => (
+export const ZoomComicViewer = ({
+  pages,
+  readingDirection,
+}: ZoomComicViewerProps) => (
   <div className={styles.viewer} style={getViewerStyle(pages)}>
-    <ComicViewer.Root className={styles.viewerContent} pages={pages}>
+    <ComicViewer.Root
+      className={styles.viewerContent}
+      initialReadingDirection={readingDirection}
+      pages={pages}
+    >
       <ComicViewer.Viewport />
       <ComicViewer.Toolbar className={styles.toolbar}>
         <ZoomControls />

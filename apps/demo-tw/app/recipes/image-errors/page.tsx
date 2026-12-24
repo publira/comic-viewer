@@ -1,7 +1,6 @@
-import Link from "next/link";
-
+import { DemoLink } from "#components/demo-link";
 import { readDemoSource } from "#components/demo-source";
-import { basicSamplePages } from "#components/sample-pages";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { ImageErrorsReader } from "./_components/image-errors-reader";
@@ -14,7 +13,7 @@ const ImageErrorsPage = async () => {
   return (
     <main className="min-h-screen bg-slate-100 px-5 py-10 text-slate-950 sm:px-8 dark:bg-slate-950 dark:text-slate-100">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-        <ImageErrorsReader pages={basicSamplePages} />
+        <PageSetReader list="readable" reader={ImageErrorsReader} />
         <section className="rounded-xl border border-slate-300 bg-white p-5 text-sm leading-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <h2 className="font-semibold">Image load errors</h2>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
@@ -51,9 +50,9 @@ const ImageErrorsPage = async () => {
           <p className="mt-2 text-slate-600 dark:text-slate-300">
             Metadata that fails before there is an image to request is a
             separate case, which the{" "}
-            <Link className="underline" href="/recipes/lazy">
+            <DemoLink className="underline" href="/recipes/lazy">
               Lazy
-            </Link>{" "}
+            </DemoLink>{" "}
             recipe covers with
             <code>usePageResolveState</code>.
           </p>

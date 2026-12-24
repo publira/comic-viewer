@@ -1,7 +1,7 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage } from "@publira/comic-viewer";
+import type { ReadingDirection, ViewerPage } from "@publira/comic-viewer";
 import { useState } from "react";
 
 import { getViewerStyle } from "#components/viewer-layout";
@@ -19,10 +19,14 @@ type GestureName = (typeof gestureOptions)[number]["name"];
 
 interface GesturesComicViewerProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /** Renders a reader whose gestures a panel below it turns on and off. */
-export const GesturesComicViewer = ({ pages }: GesturesComicViewerProps) => {
+export const GesturesComicViewer = ({
+  pages,
+  readingDirection,
+}: GesturesComicViewerProps) => {
   const [enabled, setEnabled] = useState<Record<GestureName, boolean>>({
     doubleTap: true,
     edgeClick: true,
@@ -35,7 +39,11 @@ export const GesturesComicViewer = ({ pages }: GesturesComicViewerProps) => {
   return (
     <>
       <div className={styles.viewer} style={getViewerStyle(pages)}>
-        <ComicViewer.Root className={styles.viewerContent} pages={pages}>
+        <ComicViewer.Root
+          className={styles.viewerContent}
+          initialReadingDirection={readingDirection}
+          pages={pages}
+        >
           <ComicViewer.Viewport
             gestures={{
               doubleTap: { enabled: enabled.doubleTap },

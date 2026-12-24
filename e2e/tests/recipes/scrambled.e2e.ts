@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
+import { compareWithReadable } from "#helpers/artwork";
 import { pinchViewport } from "#helpers/gestures";
-import { comparePixels } from "#helpers/pixels";
 import {
   expectPageOnHalf,
   expectViewMode,
@@ -35,46 +35,16 @@ const expectTilesDrawn = async (page: Page, titles: string[]) => {
   }
 };
 
-/**
- * Expects the pages on screen to look like the readable images their atlases
- * were made from. Those are laid over the tiles for a second screenshot, so
- * that both are scaled to the same box by the same browser.
- */
+/** Expects the tiles to look like the readable images they were cut from. */
 const expectReadable = async (page: Page) => {
-  // The controls fade in and out over the pages, and would differ between the
-  // two screenshots.
-  await page.addStyleTag({
-    content:
-      ".pcv-toolbar, .pcv-page-navigation { opacity: 0 !important; transition: none !important; }",
-  });
-
-  const tiles = await page.locator(viewport).screenshot();
-
-  await page.locator(currentPages).evaluateAll(async (elements) => {
-    await Promise.all(
-      elements.map(async (element) => {
-        const number = element.ariaLabel?.replace("Page ", "");
-        const image = document.createElement("img");
-        image.className = "readable-page";
-        image.src = `/basic-pages/page-${number}.jpg`;
-        image.style.cssText =
-          "position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: fill;";
-        element.after(image);
-        await image.decode();
-      })
-    );
-  });
-
-  const readable = await page.locator(viewport).screenshot();
-
-  await page.evaluate(() => {
-    for (const image of document.querySelectorAll(".readable-page")) {
-      image.remove();
-    }
-  });
+  const difference = await compareWithReadable(
+    page,
+    page.locator(currentPages),
+    (pageNumber) => `/basic-pages/page-${pageNumber}.jpg`
+  );
 
   // One gap along the height of a page is nearly a thousandth of the pixels.
-  expect(await comparePixels(page, tiles, readable)).toBeLessThan(0.0005);
+  expect(difference).toBeLessThan(0.0005);
 };
 
 test("puts the tiles of a page back in place at any size", async ({ page }) => {

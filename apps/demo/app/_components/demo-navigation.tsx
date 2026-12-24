@@ -1,16 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { CounterpartDemoLink } from "./counterpart-demo-link";
+import { DemoLink } from "./demo-link";
 import { DemoNavigationMenu } from "./demo-navigation-menu";
 import {
   basicRoute,
   demoRouteGroups,
   isRouteGroupCurrent,
 } from "./demo-routes";
+import { PageSetSelect } from "./page-set-select";
 
 /** Renders the persistent navigation between the demo variants. */
 export const DemoNavigation = () => {
@@ -43,6 +44,7 @@ export const DemoNavigation = () => {
     <header className="demo-header">
       <div className="demo-header-bar">
         <h1 className="demo-title">Comic Viewer Demo</h1>
+        <PageSetSelect />
         <CounterpartDemoLink />
       </div>
       <nav
@@ -52,13 +54,13 @@ export const DemoNavigation = () => {
       >
         <ul className="demo-navigation-tabs">
           <li>
-            <Link
+            <DemoLink
               aria-current={pathname === basicRoute.href ? "page" : undefined}
               className="demo-navigation-link"
               href={basicRoute.href}
             >
               {basicRoute.label}
-            </Link>
+            </DemoLink>
           </li>
           {demoRouteGroups.map((group) => (
             <DemoNavigationMenu

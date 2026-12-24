@@ -1,7 +1,13 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { DecodedPageImage, ViewerPage } from "@publira/comic-viewer";
+import type {
+  DecodedPageImage,
+  ReadingDirection,
+  ViewerPage,
+} from "@publira/comic-viewer";
+
+import { getViewerStyle } from "#components/viewer-layout";
 
 import styles from "../page.module.css";
 
@@ -44,19 +50,24 @@ const plugins = [watermarkPlugin] as const;
 
 interface WatermarkedComicViewerProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /** Renders the watermarking plugin demo with the shared canvas viewer. */
 export const WatermarkedComicViewer = ({
   pages,
+  readingDirection,
 }: WatermarkedComicViewerProps) => (
-  <ComicViewer.Root
-    pages={pages}
-    plugins={plugins}
-    className={styles.viewerContent}
-  >
-    <ComicViewer.Viewport />
-    <ComicViewer.Toolbar />
-    <ComicViewer.PageNavigation />
-  </ComicViewer.Root>
+  <div className={styles.viewer} style={getViewerStyle(pages)}>
+    <ComicViewer.Root
+      initialReadingDirection={readingDirection}
+      pages={pages}
+      plugins={plugins}
+      className={styles.viewerContent}
+    >
+      <ComicViewer.Viewport />
+      <ComicViewer.Toolbar />
+      <ComicViewer.PageNavigation />
+    </ComicViewer.Root>
+  </div>
 );

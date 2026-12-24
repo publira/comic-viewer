@@ -1,5 +1,5 @@
+import { PageSetReader } from "#components/page-set-reader";
 import { ResizableReader } from "#components/resizable-reader";
-import { basicSamplePages } from "#components/sample-pages";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { SettingsComicViewer } from "./_components/settings-comic-viewer";
@@ -98,7 +98,7 @@ const SettingsPage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
       <ResizableReader>
-        <SettingsComicViewer pages={basicSamplePages} />
+        <PageSetReader list="readable" reader={SettingsComicViewer} />
       </ResizableReader>
       <section className={styles.description}>
         <h2>Hold the reader settings in the application</h2>

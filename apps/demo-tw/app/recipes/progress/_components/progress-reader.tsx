@@ -1,7 +1,7 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage } from "@publira/comic-viewer";
+import type { ReadingDirection, ViewerPage } from "@publira/comic-viewer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useSyncExternalStore } from "react";
 
@@ -191,11 +191,11 @@ const PageNavigation = () => {
   );
 };
 
-/** What the stored position is keyed by. A real one would be a slug or an ID. */
-const documentId = "basic-sample";
-
 interface ProgressReaderProps {
+  /** What the position is stored under, such as a slug or an ID. */
+  documentId: string;
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /**
@@ -203,7 +203,11 @@ interface ProgressReaderProps {
  * held here and handed back to the viewer as `currentIndex`, with
  * `onIndexChange` writing every page the reader turns to.
  */
-export const ProgressReader = ({ pages }: ProgressReaderProps) => {
+export const ProgressReader = ({
+  documentId,
+  pages,
+  readingDirection,
+}: ProgressReaderProps) => {
   const { currentIndex, isRestored, resetProgress, saveIndex, storedIndex } =
     useReadingProgress(documentId, pages.length);
 
@@ -216,6 +220,7 @@ export const ProgressReader = ({ pages }: ProgressReaderProps) => {
         {isRestored ? (
           <ComicViewer.Root
             className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl bg-slate-950 text-slate-100 shadow-2xl shadow-slate-950/30"
+            initialReadingDirection={readingDirection}
             pages={pages}
             currentIndex={currentIndex}
             onIndexChange={saveIndex}

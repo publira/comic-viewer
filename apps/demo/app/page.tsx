@@ -1,7 +1,11 @@
-import Link from "next/link";
-
 import { ComicViewerDemo } from "./_components/comic-viewer-demo";
-import { basicSamplePages } from "./_components/sample-pages";
+import { DemoLink } from "./_components/demo-link";
+import { PageSetDescription } from "./_components/page-set-description";
+import { PageSetReader } from "./_components/page-set-reader";
+import {
+  KeyboardDirections,
+  PageTurnDirections,
+} from "./_components/reading-directions";
 import { SourceCodePanel } from "./_components/source-code-panel";
 
 import styles from "./page.module.css";
@@ -25,9 +29,7 @@ const Home = () => (
           <div>
             <dt>Turn the page</dt>
             <dd>
-              This comic reads from right to left. Click or tap the left edge
-              for the next page and the right edge to go back. On a touchscreen,
-              you can also drag the page to the right for the next one.
+              <PageTurnDirections />
             </dd>
           </div>
           <div>
@@ -40,25 +42,26 @@ const Home = () => (
           <div>
             <dt>Use the keyboard</dt>
             <dd>
-              Press <kbd>Tab</kbd> until the reader is focused. The left arrow
-              key turns to the next page and the right arrow key goes back.{" "}
-              <kbd>Enter</kbd> or <kbd>Space</kbd> shows the controls.
+              Press <kbd>Tab</kbd> until the reader is focused.{" "}
+              <KeyboardDirections /> <kbd>Enter</kbd> or <kbd>Space</kbd> shows
+              the controls.
             </dd>
           </div>
         </dl>
       </section>
-      <ComicViewerDemo pages={basicSamplePages} />
+      <PageSetReader list="readable" reader={ComicViewerDemo} />
       <section className={styles.description}>
         <h2>Basic image loading</h2>
         <p>
-          Each page uses a normal JPEG URL together with its own low-resolution
+          Each page uses a normal image URL together with its own low-resolution
           placeholder. The viewer displays the muted, blurred placeholder while
           the full image is loading.
         </p>
         <p>
-          The pages here are numbered so that their order is easy to follow. To
-          judge lettering, page edges, and the gutter, open the{" "}
-          <Link href="/features/sample-comic">sample comic</Link>.
+          <PageSetDescription /> Choose another page set at the top of the page,
+          and every example that shows images follows it. For what to look for
+          in the comic, open the{" "}
+          <DemoLink href="/features/sample-comic">sample comic</DemoLink>.
         </p>
       </section>
       <SourceCodePanel code={sourceCode} />

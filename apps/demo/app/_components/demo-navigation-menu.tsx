@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useId, useRef } from "react";
 import type { FocusEvent, KeyboardEvent, PointerEvent } from "react";
 
+import { DemoLink } from "./demo-link";
 import type { DemoRoute } from "./demo-routes";
 
 interface DemoNavigationMenuProps {
@@ -191,13 +191,13 @@ export const DemoNavigationMenu = ({
         >
           {items.map((item) => (
             <li key={item.href}>
-              <Link
+              <DemoLink
                 aria-current={pathname === item.href ? "page" : undefined}
                 href={item.href}
                 onClick={onClose}
               >
                 {item.label}
-              </Link>
+              </DemoLink>
             </li>
           ))}
         </ul>

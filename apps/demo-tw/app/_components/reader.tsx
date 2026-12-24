@@ -1,7 +1,7 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage } from "@publira/comic-viewer";
+import type { ReadingDirection, ViewerPage } from "@publira/comic-viewer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const navigationButtonClassName =
@@ -35,6 +35,7 @@ const PageNavigation = () => {
 
 interface ReaderProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /**
@@ -44,9 +45,10 @@ interface ReaderProps {
  * turns pages because of `w-[300%]` and the `translateX(…)` transforms, and the
  * toolbar and the navigation hide through `aria-hidden:opacity-0`.
  */
-export const Reader = ({ pages }: ReaderProps) => (
+export const Reader = ({ pages, readingDirection }: ReaderProps) => (
   <ComicViewer.Root
     className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl bg-slate-950 text-slate-100 shadow-2xl shadow-slate-950/30"
+    initialReadingDirection={readingDirection}
     pages={pages}
   >
     {/* The track is three viewports wide and turns pages by translating itself.

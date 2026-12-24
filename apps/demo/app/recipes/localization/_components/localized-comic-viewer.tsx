@@ -1,7 +1,11 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { PageStatusValue, ViewerPage } from "@publira/comic-viewer";
+import type {
+  PageStatusValue,
+  ReadingDirection,
+  ViewerPage,
+} from "@publira/comic-viewer";
 import { useMemo } from "react";
 
 import { getViewerStyle } from "#components/viewer-layout";
@@ -70,10 +74,14 @@ const PageNavigation = () => {
 
 interface LocalizedComicViewerProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /** Renders a reader whose controls and page images speak Japanese. */
-export const LocalizedComicViewer = ({ pages }: LocalizedComicViewerProps) => {
+export const LocalizedComicViewer = ({
+  pages,
+  readingDirection,
+}: LocalizedComicViewerProps) => {
   const localizedPages = useMemo(() => localizePageTitles(pages), [pages]);
 
   return (
@@ -83,7 +91,11 @@ export const LocalizedComicViewer = ({ pages }: LocalizedComicViewerProps) => {
       lang="ja"
       style={getViewerStyle(localizedPages)}
     >
-      <ComicViewer.Root className={styles.viewerContent} pages={localizedPages}>
+      <ComicViewer.Root
+        className={styles.viewerContent}
+        initialReadingDirection={readingDirection}
+        pages={localizedPages}
+      >
         <ComicViewer.Viewport aria-label="漫画のページ" />
         <ComicViewer.Toolbar>
           <ComicViewer.PageProgress aria-label="読書の進み具合">

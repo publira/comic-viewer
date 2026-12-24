@@ -1,7 +1,7 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage } from "@publira/comic-viewer";
+import type { ReadingDirection, ViewerPage } from "@publira/comic-viewer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 
@@ -48,13 +48,17 @@ const gestureOptionClassName =
 
 interface GesturesReaderProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /**
  * A reader whose gestures a panel below it turns on and off. Each gesture is
  * one group of the `gestures` option on the viewport.
  */
-export const GesturesReader = ({ pages }: GesturesReaderProps) => {
+export const GesturesReader = ({
+  pages,
+  readingDirection,
+}: GesturesReaderProps) => {
   const [enabled, setEnabled] = useState<Record<GestureName, boolean>>({
     doubleTap: true,
     edgeClick: true,
@@ -72,6 +76,7 @@ export const GesturesReader = ({ pages }: GesturesReaderProps) => {
       >
         <ComicViewer.Root
           className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl bg-slate-950 text-slate-100 shadow-2xl shadow-slate-950/30"
+          initialReadingDirection={readingDirection}
           pages={pages}
         >
           {/* The track is three viewports wide and turns pages by translating itself.

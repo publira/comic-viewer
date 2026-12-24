@@ -21,11 +21,11 @@ const SampleComicPage = async () => {
         <section className="rounded-xl border border-slate-300 bg-white p-5 text-sm leading-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <h2 className="font-semibold">Judge the reader by a real page</h2>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
-            The numbered pages of the other demos show the order of the pages
-            and little else. This six-page comic has what they lack, and it
-            reads from left to right. Tap the page to reveal the controls, and
-            look at the same page in single-page and double-page view, at each
-            page fit, and zoomed in.
+            Numbered pages show the order of the pages and little else. This
+            six-page comic has what they lack, and it reads from left to right.
+            Tap the page to reveal the controls, and look at the same page in
+            single-page and double-page view, at each page fit, and zoomed in.
+            To see it in the other examples, choose it as the page set there.
           </p>
           <ul className="mt-2 list-disc ps-5 text-slate-600 dark:text-slate-300">
             <li>

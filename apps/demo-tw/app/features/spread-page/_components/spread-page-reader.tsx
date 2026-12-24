@@ -1,10 +1,8 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage } from "@publira/comic-viewer";
+import type { ReadingDirection, ViewerPage } from "@publira/comic-viewer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-
-import { basicSamplePages, spreadPlaceholder } from "#components/sample-pages";
 
 const navigationButtonClassName =
   "pointer-events-auto absolute top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/60 p-0 text-slate-100 shadow-lg outline-offset-2 outline-slate-100 transition hover:bg-black/80 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50";
@@ -35,41 +33,37 @@ const PageNavigation = () => {
   );
 };
 
-/**
- * One landscape image covering both halves of a printed sheet, which
- * `layout: "spread"` declares the way EPUB fixed layout does with
- * `rendition:page-spread-center`. Its width and height are the measurements of
- * the sheet, so the viewer knows the image is twice as wide as a page before it
- * has loaded.
- */
-const spreadPage: ViewerPage = {
-  height: 1000,
-  id: "page-4",
-  layout: "spread",
-  placeholder: spreadPlaceholder,
-  src: "/basic-pages/spread.png",
-  title: "Page 4",
-  width: 1600,
-};
-
-// Page 4 of this document is the spread, so its pages run 1, 2, and 3, then the
-// spread, and then 5 through 8. The spread counts as both halves of its sheet,
-// which leaves page 3 facing the blank half before it.
-const spreadPageDocument: ViewerPage[] = [
-  ...basicSamplePages.slice(0, 3),
-  spreadPage,
-  ...basicSamplePages.slice(4, 8),
-];
+interface SpreadPageReaderProps {
+  pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
+}
 
 /**
  * Nothing about this reader is particular to the spread. A page declared as one
  * keeps both halves of its page set, which the `data-[page-layout=spread]`
- * variants on the page slot give back to it.
+ * variants on the page slot give back to it. The page list declares it the way
+ * EPUB fixed layout does with `rendition:page-spread-center`:
+ *
+ *     {
+ *       height: 1000,
+ *       id: "page-4",
+ *       layout: "spread",
+ *       src: "/pages/spread.png",
+ *       title: "Page 4",
+ *       width: 1600,
+ *     }
+ *
+ * The width and the height are the measurements of the sheet, so the viewer
+ * knows the image is twice as wide as a page before it has loaded.
  */
-export const SpreadPageReader = () => (
+export const SpreadPageReader = ({
+  pages,
+  readingDirection,
+}: SpreadPageReaderProps) => (
   <ComicViewer.Root
     className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl bg-slate-950 text-slate-100 shadow-2xl shadow-slate-950/30"
-    pages={spreadPageDocument}
+    initialReadingDirection={readingDirection}
+    pages={pages}
   >
     {/* The track is three viewports wide and turns pages by translating itself.
         The page set, the slot, and the page each align the half of the spread they

@@ -1,4 +1,4 @@
-import { basicSamplePages } from "#components/sample-pages";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { ZoomComicViewer } from "./_components/zoom-comic-viewer";
@@ -61,7 +61,7 @@ export const Reader = ({ pages }) => (
 const ZoomPage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
-      <ZoomComicViewer pages={basicSamplePages} />
+      <PageSetReader list="readable" reader={ZoomComicViewer} />
       <section className={styles.description}>
         <h2>Build zoom controls on the viewer context</h2>
         <p>

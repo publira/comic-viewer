@@ -112,15 +112,20 @@ const PageNavigation = () => {
 
 interface SettingsReaderProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /**
  * Renders a reader whose settings the application holds, so that a panel
  * outside the viewer and the toggles in its toolbar stay on the same values.
  */
-export const SettingsReader = ({ pages }: SettingsReaderProps) => {
-  const [readingDirection, setReadingDirection] =
-    useState<ReadingDirection>("rtl");
+export const SettingsReader = ({
+  pages,
+  readingDirection: initialReadingDirection,
+}: SettingsReaderProps) => {
+  const [readingDirection, setReadingDirection] = useState(
+    initialReadingDirection
+  );
 
   const [viewMode, setViewMode] = useState<ViewMode>("double");
   const [pageFitMode, setPageFitMode] = useState<PageFitMode>("height");

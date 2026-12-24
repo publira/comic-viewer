@@ -1,4 +1,5 @@
 import { readDemoSource } from "#components/demo-source";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { SrcsetReader } from "./_components/srcset-reader";
@@ -15,7 +16,7 @@ const SrcsetPage = async () => {
           aria-label="Comic reader"
           className="aspect-[4/5] min-h-96 w-full overflow-hidden rounded-xl md:aspect-[8/5]"
         >
-          <SrcsetReader />
+          <PageSetReader list="srcset" reader={SrcsetReader} />
         </section>
         <section className="rounded-xl border border-slate-300 bg-white p-5 text-sm leading-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <h2 className="font-semibold">Renditions from a srcset</h2>

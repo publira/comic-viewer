@@ -23,6 +23,14 @@ The demos are grouped by what each page teaches, and both applications expose th
 
 The flat paths these pages used to live at, such as `/spreads` or `/progress`, redirect to their grouped counterparts.
 
+## Page sets
+
+The **Page set** control in the header chooses the artwork the image examples show: the numbered pages, which are the default, or [the sample comic](../demo/README.md#sample-comic). The choice is separate from the example, and is kept in the `pages` URL parameter, such as `/features/zoom?pages=sample-comic`. The navigation, the links in the text, and the link to the counterpart demo carry it along. A URL without the parameter, or with an unknown name, shows the numbered pages.
+
+An example whose pages belong to it, such as Text pages, disables the control and says why. Its `fixedPagesReason` in `app/_components/demo-routes.ts` is that explanation.
+
+Each set is an entry in `app/_components/page-sets.ts`, of which both demos hold a copy. The README of the standard demo describes [how to add another comic](../demo/README.md#page-sets).
+
 ## Reader width
 
 `/features/spread-page` and `/recipes/settings` have a **Reader width** control above the reader. It narrows the container of the reader independently of the window, and shows the resulting width and view mode. The viewer switches between single pages and spreads by itself. The control is `app/_components/resizable-reader.tsx`, which belongs to the demo page and is not part of the sample code.
@@ -31,7 +39,7 @@ The flat paths these pages used to live at, such as `/spreads` or `/progress`, r
 
 `/recipes/scrambled` displays pages whose images reach the browser as shuffled tiles, and puts them back together without a canvas. It is built from the public API alone.
 
-The images are prepared outside the browser by the `scramble-pages` script of the standard demo, whose README describes [how to prepare them](../demo/README.md#prepare-the-images). The pages, their seeds, and the tile geometry the script reads are copied from that demo into `app/_components/scrambled-pages.ts` and `app/_components/scrambled-tiles.ts`, so change both copies together.
+The images are prepared outside the browser by the `scramble-pages` and `generate-sample-comic` scripts of the standard demo, whose README describes [how to prepare them](../demo/README.md#prepare-the-images). The pages, their seeds, and the tile geometry the script reads are copied from that demo into `app/_components/scrambled-pages.ts` and `app/_components/scrambled-tiles.ts`, so change both copies together.
 
 ### Draw the tiles
 

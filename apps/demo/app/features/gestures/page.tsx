@@ -1,4 +1,4 @@
-import { basicSamplePages } from "#components/sample-pages";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { GesturesComicViewer } from "./_components/gestures-comic-viewer";
@@ -66,7 +66,7 @@ export const Reader = ({ pages }) => {
 const GesturesPage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
-      <GesturesComicViewer pages={basicSamplePages} />
+      <PageSetReader list="readable" reader={GesturesComicViewer} />
       <section className={styles.description}>
         <h2>Turn viewport gestures on and off</h2>
         <p>

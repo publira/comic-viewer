@@ -1,13 +1,10 @@
-import { basicSamplePages } from "#components/sample-pages";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { SlotComicViewer } from "./_components/slot-comic-viewer";
+import { EndPagesNotes, FirstSpreadStatus } from "./_components/slots-notes";
 
 import styles from "./page.module.css";
-
-// The odd total leaves the last page without a facing page, so the end page
-// pairs with it instead of arriving on a spread of its own.
-const slotSamplePages = basicSamplePages.slice(0, 7);
 
 const sourceCode = `import * as ComicViewer from "@publira/comic-viewer";
 
@@ -57,7 +54,7 @@ export const Reader = ({ pages }) => (
 const SlotsPage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
-      <SlotComicViewer pages={slotSamplePages} />
+      <PageSetReader list="slots" reader={SlotComicViewer} />
       <section className={styles.description}>
         <h2>Pages around the chapter</h2>
         <p>
@@ -69,11 +66,11 @@ const SlotsPage = () => (
         </p>
         <p>
           None of them is counted as a page. The progress reads{" "}
-          <code>Pages 1-2 of 7</code> on the first spread of the chapter, and
-          the page list keeps the indexes it was given, so the numbering a
-          reader sees is the numbering of the document. While the extra pages
-          are the ones on screen, the status names them and their place in the
-          slot instead, as <code>Start pages 1-2 of 2</code>.
+          <FirstSpreadStatus /> on the first spread of the chapter, and the page
+          list keeps the indexes it was given, so the numbering a reader sees is
+          the numbering of the document. While the extra pages are the ones on
+          screen, the status names them and their place in the slot instead, as{" "}
+          <code>Start pages 1-2 of 2</code>.
         </p>
         <p>
           In double-page mode they take a half of the spread like any other
@@ -81,13 +78,11 @@ const SlotsPage = () => (
           own, so this reader counts the spreads from the first start page with{" "}
           <code>spreadStartIndex=&#123;-2&#125;</code> to open the chapter on
           the two of them facing each other; the chapter itself pairs from page
-          1 either way. At the other end the odd page count leaves the last page
-          without a facing page, so the next-chapter card pairs with it and the
-          side stories arrive on a spread of their own. Each extra page is laid
-          out as a sheet the shape of a page, with its card floating at the
-          centre, so it sits in the spread exactly where a page would. The links
-          and the disclosure inside them stay usable, and the swipe and
-          edge-click page turns leave a control that was pressed alone.
+          1 either way. <EndPagesNotes /> Each extra page is laid out as a sheet
+          the shape of a page, with its card floating at the centre, so it sits
+          in the spread exactly where a page would. The links and the disclosure
+          inside them stay usable, and the swipe and edge-click page turns leave
+          a control that was pressed alone.
         </p>
       </section>
       <SourceCodePanel code={sourceCode} />

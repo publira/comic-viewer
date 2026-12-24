@@ -1,6 +1,7 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
+import type { ReadingDirection } from "@publira/comic-viewer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo } from "react";
 import type { CSSProperties } from "react";
@@ -141,6 +142,7 @@ const ScrambledPageView = ({
 
 interface ScrambledReaderProps {
   pages: readonly ScrambledPage[];
+  readingDirection: ReadingDirection;
 }
 
 /**
@@ -148,7 +150,10 @@ interface ScrambledReaderProps {
  * The layout template styles the rail as it does for image pages, and its page
  * slot holds no page template, since renderPage draws the page inside it.
  */
-export const ScrambledReader = ({ pages }: ScrambledReaderProps) => {
+export const ScrambledReader = ({
+  pages,
+  readingDirection,
+}: ScrambledReaderProps) => {
   const { getStatus, load } = useScrambledImages();
 
   const renderPage = useCallback(
@@ -165,6 +170,7 @@ export const ScrambledReader = ({ pages }: ScrambledReaderProps) => {
   return (
     <ComicViewer.Root
       className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl bg-slate-950 text-slate-100 shadow-2xl shadow-slate-950/30"
+      initialReadingDirection={readingDirection}
       pages={pages}
     >
       <ComicViewer.Viewport

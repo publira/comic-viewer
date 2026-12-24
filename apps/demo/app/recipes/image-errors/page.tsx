@@ -1,6 +1,5 @@
-import Link from "next/link";
-
-import { basicSamplePages } from "#components/sample-pages";
+import { DemoLink } from "#components/demo-link";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { ImageErrorsComicViewer } from "./_components/image-errors-comic-viewer";
@@ -70,7 +69,7 @@ export const Reader = ({ pages }) => (
 const ImageErrorsPage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
-      <ImageErrorsComicViewer pages={basicSamplePages} />
+      <PageSetReader list="readable" reader={ImageErrorsComicViewer} />
       <section className={styles.description}>
         <h2>Image load errors</h2>
         <p>
@@ -104,7 +103,7 @@ const ImageErrorsPage = () => (
         </p>
         <p>
           Metadata that fails before there is an image to request is a separate
-          case, which the <Link href="/recipes/lazy">Lazy</Link>
+          case, which the <DemoLink href="/recipes/lazy">Lazy</DemoLink>
           recipe covers with <code>usePageResolveState</code>.
         </p>
       </section>

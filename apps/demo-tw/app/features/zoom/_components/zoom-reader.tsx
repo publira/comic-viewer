@@ -1,7 +1,7 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage } from "@publira/comic-viewer";
+import type { ReadingDirection, ViewerPage } from "@publira/comic-viewer";
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react";
 
 /**
@@ -96,12 +96,14 @@ const PageNavigation = () => {
 
 interface ZoomReaderProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /** A reader whose toolbar zooms the spread through the viewer context. */
-export const ZoomReader = ({ pages }: ZoomReaderProps) => (
+export const ZoomReader = ({ pages, readingDirection }: ZoomReaderProps) => (
   <ComicViewer.Root
     className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl bg-slate-950 text-slate-100 shadow-2xl shadow-slate-950/30"
+    initialReadingDirection={readingDirection}
     pages={pages}
   >
     {/* The track is three viewports wide and turns pages by translating itself.

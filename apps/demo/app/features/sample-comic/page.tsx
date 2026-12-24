@@ -66,11 +66,11 @@ const SampleComicPage = () => (
       <section className={styles.description}>
         <h2>Judge the reader by a real page</h2>
         <p>
-          The numbered pages of the other demos show the order of the pages and
-          little else. This six-page comic has what they lack, and it reads from
-          left to right. Tap the page to reveal the controls, and look at the
-          same page in single-page and double-page view, at each page fit, and
-          zoomed in.
+          Numbered pages show the order of the pages and little else. This
+          six-page comic has what they lack, and it reads from left to right.
+          Tap the page to reveal the controls, and look at the same page in
+          single-page and double-page view, at each page fit, and zoomed in. To
+          see it in the other examples, choose it as the page set there.
         </p>
         <ul>
           <li>

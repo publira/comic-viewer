@@ -1,7 +1,11 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage, ViewMode } from "@publira/comic-viewer";
+import type {
+  ReadingDirection,
+  ViewerPage,
+  ViewMode,
+} from "@publira/comic-viewer";
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react";
 import {
   useCallback,
@@ -270,20 +274,23 @@ const useReadingProgress = (
   };
 };
 
-/** The page whose image request fails once. */
-const UNRELIABLE_PAGE_ID = "page-7";
+/** The page whose image request fails once, or the last of a shorter document. */
+const UNRELIABLE_PAGE_NUMBER = 7;
 
 /**
  * Stands in for an image server with a passing fault: the first request for
  * one page is rejected, and the next one succeeds. An application needs none
  * of this.
  */
-const createSampleFailurePlugin = () => {
+const createSampleFailurePlugin = (pages: readonly ViewerPage[]) => {
+  const unreliablePage =
+    pages[Math.min(UNRELIABLE_PAGE_NUMBER, pages.length) - 1];
+
   let hasFailed = false;
 
   return ComicViewer.definePlugin({
     customFetch: ({ page, signal }, next) => {
-      if (page.id !== UNRELIABLE_PAGE_ID || hasFailed || signal.aborted) {
+      if (page.id !== unreliablePage.id || hasFailed || signal.aborted) {
         return next();
       }
 
@@ -402,23 +409,27 @@ const PageNavigation = () => {
   );
 };
 
-/** A key of its own keeps this position apart from the Progress recipe's. */
-const documentId = "complete-reader-sample";
-
 const fullscreenFailureMessages = {
   enter: "Full screen could not be opened. Please try again.",
   exit: "Full screen could not be closed. Try again or press Esc.",
 };
 
 interface CompleteReaderProps {
+  /** What the position is stored under, such as a slug or an ID. */
+  documentId: string;
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /**
  * Renders a reader for a whole reading session. The application holds the
  * position, the view mode, and the fullscreen state, and the viewer the rest.
  */
-export const CompleteReader = ({ pages }: CompleteReaderProps) => {
+export const CompleteReader = ({
+  documentId,
+  pages,
+  readingDirection,
+}: CompleteReaderProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const { failedAction, isFullscreen, isSupported, toggleFullscreen } =
@@ -430,7 +441,7 @@ export const CompleteReader = ({ pages }: CompleteReaderProps) => {
   // Held here, the choice survives a change of width such as fullscreen. The
   // viewer still shows single pages where a spread does not fit.
   const [viewMode, setViewMode] = useState<ViewMode>("double");
-  const plugins = useMemo(() => [createSampleFailurePlugin()], []);
+  const plugins = useMemo(() => [createSampleFailurePlugin(pages)], [pages]);
 
   return (
     <>
@@ -444,6 +455,7 @@ export const CompleteReader = ({ pages }: CompleteReaderProps) => {
           <ComicViewer.Root
             className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden bg-slate-950 text-slate-100"
             currentIndex={currentIndex}
+            initialReadingDirection={readingDirection}
             onIndexChange={saveIndex}
             onViewModeChange={setViewMode}
             pages={pages}

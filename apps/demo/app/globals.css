@@ -81,7 +81,40 @@ body {
 }
 
 .demo-title {
+  margin-inline-end: auto;
   font-size: 1.35rem;
+}
+
+.demo-page-set {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  color: var(--demo-navigation-foreground);
+  font-size: 0.85rem;
+}
+
+.demo-page-set-label {
+  font-weight: 600;
+}
+
+.demo-page-set-select {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--demo-border);
+  border-radius: 0.5rem;
+  background: var(--demo-panel-background);
+  color: var(--demo-foreground);
+  font: inherit;
+}
+
+.demo-page-set-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.demo-page-set-reason {
+  max-width: 16rem;
+  line-height: 1.4;
 }
 
 .demo-counterpart-link {

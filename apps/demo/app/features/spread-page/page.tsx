@@ -1,7 +1,12 @@
 import { ComicViewerDemo } from "#components/comic-viewer-demo";
+import { PageSetReader } from "#components/page-set-reader";
 import { ResizableReader } from "#components/resizable-reader";
-import { spreadPageSamplePages } from "#components/sample-pages";
 import { SourceCodePanel } from "#components/source-code-panel";
+
+import {
+  SpreadPageNeighboursNotes,
+  SpreadPageNumber,
+} from "./_components/spread-page-notes";
 
 import styles from "./page.module.css";
 
@@ -35,19 +40,18 @@ const SpreadPagePage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
       <ResizableReader>
-        <ComicViewerDemo pages={spreadPageSamplePages} />
+        <PageSetReader list="spreadPage" reader={ComicViewerDemo} />
       </ResizableReader>
       <section className={styles.description}>
         <h2>A page that is a whole spread</h2>
         <p>
-          Page 4 of this document is one landscape image covering both halves of
-          a printed sheet, which <code>layout: &quot;spread&quot;</code>{" "}
-          declares the way EPUB fixed layout does with{" "}
-          <code>rendition:page-spread-center</code>. In double-page mode it
-          takes a page set of its own at the full width of the viewport rather
-          than being squeezed into one half, and it counts as both halves of its
-          sheet, so page 3 is left facing the blank half before it and pages 5
-          and 6 pair again exactly as they would in print.
+          Page <SpreadPageNumber /> of this document is one landscape image
+          covering both halves of a printed sheet, which{" "}
+          <code>layout: &quot;spread&quot;</code> declares the way EPUB fixed
+          layout does with <code>rendition:page-spread-center</code>. In
+          double-page mode it takes a page set of its own at the full width of
+          the viewport rather than being squeezed into one half, and it counts
+          as both halves of its sheet, so <SpreadPageNeighboursNotes />.
         </p>
         <p>
           Pick a reader width of 640 px or less and the reader falls back to a

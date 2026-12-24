@@ -17,3 +17,22 @@ export const scrambledSamplePages: readonly ScrambledPage[] = seeds.map(
     width: 800,
   })
 );
+
+const sampleComicSeeds = [
+  1_402_117_863, 295_760_418, 1_768_903_542, 540_286_197, 2_013_375_084,
+  867_541_329,
+] as const;
+
+/**
+ * The sample comic as shuffled tiles, which `scripts/generate-sample-comic.ts`
+ * of the standard demo prepares.
+ */
+export const scrambledSampleComicPages: readonly ScrambledPage[] =
+  sampleComicSeeds.map((seed, index) => ({
+    seed,
+    height: 2000,
+    id: `sample-comic-page-${index + 1}`,
+    src: `/sample-comic/scrambled/page-${index + 1}.jpg`,
+    title: `Page ${index + 1}`,
+    width: 1600,
+  }));

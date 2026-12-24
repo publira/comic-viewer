@@ -1,6 +1,5 @@
-import { basicSamplePages } from "#components/sample-pages";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
-import { getViewerStyle } from "#components/viewer-layout";
 
 import { WatermarkedComicViewer } from "./_components/watermarked-comic-viewer";
 
@@ -26,9 +25,7 @@ export const Reader = ({ pages }) => (
 const WatermarkPluginDemoPage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
-      <div className={styles.viewer} style={getViewerStyle(basicSamplePages)}>
-        <WatermarkedComicViewer pages={basicSamplePages} />
-      </div>
+      <PageSetReader list="readable" reader={WatermarkedComicViewer} />
       <section className={styles.heading}>
         <div>
           <h2>Text watermark plugin sample</h2>
@@ -36,7 +33,7 @@ const WatermarkPluginDemoPage = () => (
             The <code>afterDecode</code> hook draws a text watermark onto each
             page after the viewer has decoded it. It hands back the image it
             drew, so the page reaches the canvas without the second decode and
-            the lossy re-encode that transforming the fetched JPEG would cost.
+            the lossy re-encode that transforming the fetched file would cost.
           </p>
         </div>
       </section>
