@@ -269,17 +269,27 @@ const pages = [
   { drawing: closingPage, left: 0 },
 ];
 
+/** Wraps a drawing in an SVG document, twice as large as its coordinates. */
+const drawDocument = (
+  drawing: readonly string[],
+  left: number,
+  width: number
+): string =>
+  [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width * 2}" height="2000" viewBox="${left} 0 ${width} 1000">`,
+    rect([left, 0], [width, 1000], paper),
+    `<g fill="${ink}" stroke="${ink}" stroke-linecap="round" stroke-linejoin="round">`,
+    `<style>text { font-family: "Comic Sans MS", "Comic Neue", sans-serif; font-weight: 700; stroke: none; }</style>`,
+    ...drawing,
+    "</g>",
+    "</svg>",
+    "",
+  ].join("\n");
+
 /** Draws the sample comic, one SVG document for each page. */
 export const drawSampleComic = (): string[] =>
-  pages.map(({ drawing, left }) =>
-    [
-      `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2000" viewBox="${left} 0 800 1000">`,
-      rect([left, 0], [800, 1000], paper),
-      `<g fill="${ink}" stroke="${ink}" stroke-linecap="round" stroke-linejoin="round">`,
-      `<style>text { font-family: "Comic Sans MS", "Comic Neue", sans-serif; font-weight: 700; stroke: none; }</style>`,
-      ...drawing,
-      "</g>",
-      "</svg>",
-      "",
-    ].join("\n")
-  );
+  pages.map(({ drawing, left }) => drawDocument(drawing, left, 800));
+
+/** Draws pages 3 and 4 as the one landscape page they are halves of. */
+export const drawSampleComicSpread = (): string =>
+  drawDocument(spreadDrawing, 0, 1600);

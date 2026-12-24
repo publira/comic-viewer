@@ -1,7 +1,7 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage } from "@publira/comic-viewer";
+import type { ReadingDirection, ViewerPage } from "@publira/comic-viewer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const navigationButtonClassName =
@@ -35,6 +35,9 @@ const PageNavigation = () => {
 
 interface SpreadsReaderProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
+  /** The page every spread is counted from. The ones before it stand alone. */
+  spreadStartIndex: number;
 }
 
 /**
@@ -43,11 +46,16 @@ interface SpreadsReaderProps {
  * page slot, and the page are what keep a page left unpaired at either end on
  * the half of the spread it belongs to.
  */
-export const SpreadsReader = ({ pages }: SpreadsReaderProps) => (
+export const SpreadsReader = ({
+  pages,
+  readingDirection,
+  spreadStartIndex,
+}: SpreadsReaderProps) => (
   <ComicViewer.Root
     className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl bg-slate-950 text-slate-100 shadow-2xl shadow-slate-950/30"
+    initialReadingDirection={readingDirection}
     pages={pages}
-    spreadStartIndex={1}
+    spreadStartIndex={spreadStartIndex}
   >
     {/* The track is three viewports wide and turns pages by translating itself.
         The page set, the slot, and the page each align the half of the spread they

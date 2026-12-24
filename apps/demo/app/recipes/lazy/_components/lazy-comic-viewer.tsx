@@ -1,7 +1,7 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage } from "@publira/comic-viewer";
+import type { ReadingDirection, ViewerPage } from "@publira/comic-viewer";
 import { useMemo, useState } from "react";
 
 import { useLazyChapters } from "#components/use-lazy-chapters";
@@ -10,7 +10,10 @@ import { getViewerStyle } from "#components/viewer-layout";
 import styles from "../page.module.css";
 
 interface LazyComicViewerProps {
+  /** How many pages one chapter of the document holds. */
+  chapterLength: number;
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /**
@@ -40,7 +43,11 @@ const renderPendingPage = (index: number) => <PendingPage index={index} />;
 const IMAGE_PRELOAD_SPREADS = 1;
 
 /** Renders a reader whose page metadata arrives as the reader reaches it. */
-export const LazyComicViewer = ({ pages }: LazyComicViewerProps) => {
+export const LazyComicViewer = ({
+  chapterLength,
+  pages,
+  readingDirection,
+}: LazyComicViewerProps) => {
   const [decodedImageCount, setDecodedImageCount] = useState(0);
 
   // The hook reads each decoded page without returning one of its own, so the
@@ -67,7 +74,7 @@ export const LazyComicViewer = ({ pages }: LazyComicViewerProps) => {
     requestCount,
     resolvePage,
     setFailsRequests,
-  } = useLazyChapters(pages);
+  } = useLazyChapters(pages, chapterLength);
 
   return (
     <>
@@ -76,6 +83,7 @@ export const LazyComicViewer = ({ pages }: LazyComicViewerProps) => {
       <div className={styles.viewer} style={getViewerStyle(pages)}>
         <ComicViewer.Root
           className={styles.viewerContent}
+          initialReadingDirection={readingDirection}
           imagePreloadSpreads={IMAGE_PRELOAD_SPREADS}
           onEndReached={loadNextChapter}
           pageCount={pageCount}

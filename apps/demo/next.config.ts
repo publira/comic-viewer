@@ -16,12 +16,19 @@ const groupedRoutes = {
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // The flat paths were shared before the move, so they keep working.
-  redirects: () =>
-    Object.entries(groupedRoutes).map(([source, destination]) => ({
+  redirects: () => [
+    ...Object.entries(groupedRoutes).map(([source, destination]) => ({
       permanent: true,
       destination,
       source,
     })),
+    // The sample comic had a page of its own before every example could show it.
+    {
+      destination: "/?pages=sample-comic",
+      permanent: true,
+      source: "/features/sample-comic",
+    },
+  ],
 };
 
 export default nextConfig;

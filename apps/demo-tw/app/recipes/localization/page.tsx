@@ -1,5 +1,5 @@
 import { readDemoSource } from "#components/demo-source";
-import { basicSamplePages } from "#components/sample-pages";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { LocalizedReader } from "./_components/localized-reader";
@@ -16,7 +16,7 @@ const LocalizationPage = async () => {
           aria-label="Comic reader"
           className="aspect-[4/5] min-h-96 w-full overflow-hidden rounded-xl md:aspect-[8/5]"
         >
-          <LocalizedReader pages={basicSamplePages} />
+          <PageSetReader list="readable" reader={LocalizedReader} />
         </section>
         <section className="rounded-xl border border-slate-300 bg-white p-5 text-sm leading-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <h2 className="font-semibold">

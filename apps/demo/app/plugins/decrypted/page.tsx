@@ -1,4 +1,4 @@
-import { encryptedSamplePages } from "#components/sample-pages";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { EncryptedComicViewer } from "./_components/encrypted-comic-viewer";
@@ -25,7 +25,7 @@ export const Reader = ({ pages }) => (
 const PluginDemoPage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
-      <EncryptedComicViewer pages={encryptedSamplePages} />
+      <PageSetReader list="encrypted" reader={EncryptedComicViewer} />
       <section className={styles.heading}>
         <div>
           <h2>Decrypted plugin sample</h2>

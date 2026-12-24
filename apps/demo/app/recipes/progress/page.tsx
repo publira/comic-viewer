@@ -1,4 +1,4 @@
-import { basicSamplePages } from "#components/sample-pages";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { ProgressComicViewer } from "./_components/progress-comic-viewer";
@@ -148,7 +148,11 @@ export const Reader = ({ documentId, pages }) => {
 const ProgressPage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
-      <ProgressComicViewer pages={basicSamplePages} />
+      <PageSetReader
+        documentId="basic-sample"
+        list="readable"
+        reader={ProgressComicViewer}
+      />
       <section className={styles.description}>
         <h2>Remember the reading position</h2>
         <p>

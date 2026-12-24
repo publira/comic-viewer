@@ -1,16 +1,20 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { PageLoadError, ViewerPage } from "@publira/comic-viewer";
+import type {
+  PageLoadError,
+  ReadingDirection,
+  ViewerPage,
+} from "@publira/comic-viewer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import type { MouseEvent } from "react";
 
 /** The page whose image request the demo can fail. */
-const UNREACHABLE_PAGE_ID = "page-2";
+const UNREACHABLE_PAGE_TITLE = "Page 2";
 
 /** The page the demo can answer for with data that is not an image. */
-const UNDECODABLE_PAGE_ID = "page-3";
+const UNDECODABLE_PAGE_TITLE = "Page 3";
 
 /** How long a sample failure takes, so that a retry is seen to start. */
 const FAILURE_DELAY_MS = 500;
@@ -36,13 +40,13 @@ const createSampleFailurePlugin = ({
 }: SampleFailures) =>
   ComicViewer.definePlugin({
     customFetch: async ({ page }, next) => {
-      if (failsRequest && page.id === UNREACHABLE_PAGE_ID) {
+      if (failsRequest && page.title === UNREACHABLE_PAGE_TITLE) {
         await wait(FAILURE_DELAY_MS);
 
         throw new Error("The sample image server is unreachable.");
       }
 
-      if (sendsUndecodableData && page.id === UNDECODABLE_PAGE_ID) {
+      if (sendsUndecodableData && page.title === UNDECODABLE_PAGE_TITLE) {
         await wait(FAILURE_DELAY_MS);
 
         return new TextEncoder().encode("This is not an image.").buffer;
@@ -138,10 +142,14 @@ const PageNavigation = () => {
 
 interface ImageErrorsReaderProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /** Renders a reader that recovers the pages whose images fail to load. */
-export const ImageErrorsReader = ({ pages }: ImageErrorsReaderProps) => {
+export const ImageErrorsReader = ({
+  pages,
+  readingDirection,
+}: ImageErrorsReaderProps) => {
   const [failedLoadCount, setFailedLoadCount] = useState(0);
   const [failsRequest, setFailsRequest] = useState(true);
   const [sendsUndecodableData, setSendsUndecodableData] = useState(true);
@@ -164,6 +172,7 @@ export const ImageErrorsReader = ({ pages }: ImageErrorsReaderProps) => {
       >
         <ComicViewer.Root
           className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl bg-slate-950 text-slate-100 shadow-2xl shadow-slate-950/30"
+          initialReadingDirection={readingDirection}
           pages={pages}
           plugins={plugins}
         >

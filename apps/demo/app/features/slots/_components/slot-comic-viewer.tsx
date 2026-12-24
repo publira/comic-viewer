@@ -1,16 +1,17 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage } from "@publira/comic-viewer";
-import Link from "next/link";
+import type { ReadingDirection, ViewerPage } from "@publira/comic-viewer";
 import type { PropsWithChildren } from "react";
 
+import { DemoLink } from "#components/demo-link";
 import { getViewerStyle } from "#components/viewer-layout";
 
 import styles from "../page.module.css";
 
 interface SlotComicViewerProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /**
@@ -24,12 +25,16 @@ const SlotSheet = ({ children }: PropsWithChildren) => (
 );
 
 /** Renders a reader that opens on front matter and closes on back matter. */
-export const SlotComicViewer = ({ pages }: SlotComicViewerProps) => (
+export const SlotComicViewer = ({
+  pages,
+  readingDirection,
+}: SlotComicViewerProps) => (
   <div className={styles.viewer} style={getViewerStyle(pages)}>
     {/* Counting the spreads from the first start page pairs the two of them
         with each other, and leaves the document paired as it was. */}
     <ComicViewer.Root
       className={styles.viewerContent}
+      initialReadingDirection={readingDirection}
       pages={pages}
       spreadStartIndex={-2}
     >
@@ -63,7 +68,7 @@ export const SlotComicViewer = ({ pages }: SlotComicViewerProps) => (
         <SlotSheet>
           <h3>Next chapter</h3>
           <p>Chapter 2 is ready to read.</p>
-          <Link href="/">Back to the first chapter</Link>
+          <DemoLink href="/">Back to the first chapter</DemoLink>
         </SlotSheet>
       </ComicViewer.EndPage>
 
@@ -74,9 +79,9 @@ export const SlotComicViewer = ({ pages }: SlotComicViewerProps) => (
             Three side stories follow the same cast between the chapters of the
             main run.
           </p>
-          <Link href="/recipes/progress">
+          <DemoLink href="/recipes/progress">
             A longer chapter to scrub through
-          </Link>
+          </DemoLink>
         </SlotSheet>
       </ComicViewer.EndPage>
 

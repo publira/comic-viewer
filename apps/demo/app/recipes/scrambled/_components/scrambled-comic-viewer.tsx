@@ -1,6 +1,7 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
+import type { ReadingDirection } from "@publira/comic-viewer";
 import { memo, useCallback, useEffect, useMemo } from "react";
 import type { CSSProperties } from "react";
 
@@ -99,10 +100,14 @@ const ScrambledPageView = ({
 
 interface ScrambledComicViewerProps {
   pages: readonly ScrambledPage[];
+  readingDirection: ReadingDirection;
 }
 
 /** Renders pages whose images only ever reach the browser as shuffled tiles. */
-export const ScrambledComicViewer = ({ pages }: ScrambledComicViewerProps) => {
+export const ScrambledComicViewer = ({
+  pages,
+  readingDirection,
+}: ScrambledComicViewerProps) => {
   const { getStatus, load } = useScrambledImages();
 
   const renderPage = useCallback(
@@ -118,7 +123,11 @@ export const ScrambledComicViewer = ({ pages }: ScrambledComicViewerProps) => {
 
   return (
     <div className={styles.viewer} style={getViewerStyle(pages)}>
-      <ComicViewer.Root className={styles.viewerContent} pages={pages}>
+      <ComicViewer.Root
+        className={styles.viewerContent}
+        initialReadingDirection={readingDirection}
+        pages={pages}
+      >
         <ComicViewer.Viewport renderPage={renderPage} />
         <ComicViewer.Toolbar />
         <ComicViewer.PageNavigation />

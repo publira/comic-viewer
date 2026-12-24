@@ -14,6 +14,7 @@ The specs mirror the route groups of the demos, so a demo and its coverage are n
 | `tests/plugins.e2e.ts` | Both `/plugins/...` demos. |
 | `tests/source-code.e2e.ts` | The source panel under every demo: its highlighting, scrolling, and copy button. |
 | `tests/resizable-reader.e2e.ts` | The reader width control on `/features/spread-page` and `/recipes/settings`. |
+| `tests/page-set.e2e.ts` | The page set control in the header: the URL that carries the choice, and the comic in the examples it applies to. |
 | `tests/navigation.e2e.ts` | The grouped navigation menus, the link across to the counterpart demo, and the redirects from the old flat paths. |
 
 Selectors and page helpers shared between specs live in `helpers/` and are imported through the `#helpers/*` subpath, so a spec reads the same however deeply it is nested.

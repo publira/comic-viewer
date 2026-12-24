@@ -1,7 +1,8 @@
 import { readDemoSource } from "#components/demo-source";
-import { basicSamplePages } from "#components/sample-pages";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
+import { LeftToRightNotes } from "./_components/left-to-right-notes";
 import { LeftToRightReader } from "./_components/left-to-right-reader";
 
 const LeftToRightPage = async () => {
@@ -16,16 +17,15 @@ const LeftToRightPage = async () => {
           aria-label="Comic reader"
           className="aspect-[4/5] min-h-96 w-full overflow-hidden rounded-xl md:aspect-[8/5]"
         >
-          <LeftToRightReader pages={basicSamplePages} />
+          <PageSetReader list="readable" reader={LeftToRightReader} />
         </section>
         <section className="rounded-xl border border-slate-300 bg-white p-5 text-sm leading-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <h2 className="font-semibold">Left-to-right reading</h2>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
-            The other demos keep the default <code>rtl</code> direction. With{" "}
-            <code>initialReadingDirection</code> set to <code>ltr</code>, a
-            spread starts on its left half, a page turn moves the reader to the
-            right, and the last page of this sample, which has no page to face,
-            keeps the half a spread starts on.
+            The viewer reads from right to left by default, the <code>rtl</code>{" "}
+            direction. With <code>initialReadingDirection</code> set to{" "}
+            <code>ltr</code>, a spread starts on its left half, and a page turn
+            moves the reader to the right. <LeftToRightNotes />
           </p>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
             Not one utility of the reader changes with the direction. The

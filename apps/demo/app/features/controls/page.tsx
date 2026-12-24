@@ -1,4 +1,4 @@
-import { basicSamplePages } from "#components/sample-pages";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { ControlsComicViewer } from "./_components/controls-comic-viewer";
@@ -30,7 +30,7 @@ export const Reader = ({ pages }) => (
 const ControlsPage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
-      <ControlsComicViewer pages={basicSamplePages} />
+      <PageSetReader list="readable" reader={ControlsComicViewer} />
       <section className={styles.description}>
         <h2>Reader setting toggles</h2>
         <p>

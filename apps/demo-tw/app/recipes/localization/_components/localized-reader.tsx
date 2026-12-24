@@ -1,7 +1,11 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { PageStatusValue, ViewerPage } from "@publira/comic-viewer";
+import type {
+  PageStatusValue,
+  ReadingDirection,
+  ViewerPage,
+} from "@publira/comic-viewer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo } from "react";
 
@@ -72,19 +76,24 @@ const PageNavigation = () => {
 
 interface LocalizedReaderProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /**
  * A reader whose controls and page images speak Japanese. The `lang` around it
  * tells a screen reader which voice to read the labels in.
  */
-export const LocalizedReader = ({ pages }: LocalizedReaderProps) => {
+export const LocalizedReader = ({
+  pages,
+  readingDirection,
+}: LocalizedReaderProps) => {
   const localizedPages = useMemo(() => localizePageTitles(pages), [pages]);
 
   return (
     <div className="h-full" lang="ja">
       <ComicViewer.Root
         className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl bg-slate-950 text-slate-100 shadow-2xl shadow-slate-950/30"
+        initialReadingDirection={readingDirection}
         pages={localizedPages}
       >
         {/* The track is three viewports wide and turns pages by translating itself.

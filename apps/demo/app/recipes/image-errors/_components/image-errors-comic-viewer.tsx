@@ -1,7 +1,11 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { PageLoadError, ViewerPage } from "@publira/comic-viewer";
+import type {
+  PageLoadError,
+  ReadingDirection,
+  ViewerPage,
+} from "@publira/comic-viewer";
 import { useCallback, useMemo, useState } from "react";
 import type { MouseEvent } from "react";
 
@@ -10,10 +14,10 @@ import { getViewerStyle } from "#components/viewer-layout";
 import styles from "../page.module.css";
 
 /** The page whose image request the demo can fail. */
-const UNREACHABLE_PAGE_ID = "page-2";
+const UNREACHABLE_PAGE_TITLE = "Page 2";
 
 /** The page the demo can answer for with data that is not an image. */
-const UNDECODABLE_PAGE_ID = "page-3";
+const UNDECODABLE_PAGE_TITLE = "Page 3";
 
 /** How long a sample failure takes, so that a retry is seen to start. */
 const FAILURE_DELAY_MS = 500;
@@ -39,13 +43,13 @@ const createSampleFailurePlugin = ({
 }: SampleFailures) =>
   ComicViewer.definePlugin({
     customFetch: async ({ page }, next) => {
-      if (failsRequest && page.id === UNREACHABLE_PAGE_ID) {
+      if (failsRequest && page.title === UNREACHABLE_PAGE_TITLE) {
         await wait(FAILURE_DELAY_MS);
 
         throw new Error("The sample image server is unreachable.");
       }
 
-      if (sendsUndecodableData && page.id === UNDECODABLE_PAGE_ID) {
+      if (sendsUndecodableData && page.title === UNDECODABLE_PAGE_TITLE) {
         await wait(FAILURE_DELAY_MS);
 
         return new TextEncoder().encode("This is not an image.").buffer;
@@ -109,11 +113,13 @@ const PageFailure = () => {
 
 interface ImageErrorsComicViewerProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /** Renders a reader that recovers the pages whose images fail to load. */
 export const ImageErrorsComicViewer = ({
   pages,
+  readingDirection,
 }: ImageErrorsComicViewerProps) => {
   const [failedLoadCount, setFailedLoadCount] = useState(0);
   const [failsRequest, setFailsRequest] = useState(true);
@@ -134,6 +140,7 @@ export const ImageErrorsComicViewer = ({
       <div className={styles.viewer} style={getViewerStyle(pages)}>
         <ComicViewer.Root
           className={styles.viewerContent}
+          initialReadingDirection={readingDirection}
           pages={pages}
           plugins={plugins}
         >

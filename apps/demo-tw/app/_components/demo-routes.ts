@@ -1,5 +1,7 @@
 /** One demo page, as the navigation lists it. */
 export interface DemoRoute {
+  /** Why the page set does not apply, for a demo with pages of its own. */
+  fixedPagesReason?: string;
   href: string;
   label: string;
 }
@@ -27,12 +29,16 @@ export const demoRouteGroups: readonly DemoRouteGroup[] = [
       { href: "/features/spread-page", label: "Spread page" },
       { href: "/features/srcset", label: "Srcset" },
       { href: "/features/slots", label: "Slots" },
-      { href: "/features/text-pages", label: "Text pages" },
+      {
+        fixedPagesReason:
+          "This example shows no images. Your choice returns on the others.",
+        href: "/features/text-pages",
+        label: "Text pages",
+      },
       { href: "/features/ltr", label: "LTR" },
       { href: "/features/controls", label: "Controls" },
       { href: "/features/zoom", label: "Zoom" },
       { href: "/features/gestures", label: "Gestures" },
-      { href: "/features/sample-comic", label: "Sample comic" },
     ],
     label: "Features",
     segment: "/features",
@@ -64,3 +70,9 @@ export const demoRouteGroups: readonly DemoRouteGroup[] = [
 /** Whether the path on screen is one of the pages the group holds. */
 export const isRouteGroupCurrent = (group: DemoRouteGroup, pathname: string) =>
   pathname === group.segment || pathname.startsWith(`${group.segment}/`);
+
+/** Why the page set does not apply to a path, or `undefined` where it does. */
+export const getFixedPagesReason = (pathname: string): string | undefined =>
+  demoRouteGroups
+    .flatMap(({ items }) => items)
+    .find(({ href }) => href === pathname)?.fixedPagesReason;

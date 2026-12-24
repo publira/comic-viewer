@@ -72,3 +72,10 @@ export const scrambleImage = async (
     .composite(tiles)
     .removeAlpha();
 };
+
+/** Encodes an atlas as the JPEG the demos serve. */
+export const encodeAtlas = (atlas: Sharp, quality = 90): Promise<Buffer> =>
+  // JPEG compresses blocks of 8 pixels, or of 16 where it halves the colour
+  // resolution. The cells are a multiple of 8, so keeping the full colour
+  // resolution keeps two tiles from sharing a block and staining each other.
+  atlas.jpeg({ chromaSubsampling: "4:4:4", mozjpeg: true, quality }).toBuffer();

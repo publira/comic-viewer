@@ -1,7 +1,7 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage } from "@publira/comic-viewer";
+import type { ReadingDirection, ViewerPage } from "@publira/comic-viewer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 /**
@@ -44,6 +44,7 @@ const PageNavigation = () => {
 
 interface ControlsReaderProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /**
@@ -52,9 +53,13 @@ interface ControlsReaderProps {
  * reaches the tree only where it is placed, and each renders a plain button
  * with a text label for the utilities here to dress.
  */
-export const ControlsReader = ({ pages }: ControlsReaderProps) => (
+export const ControlsReader = ({
+  pages,
+  readingDirection,
+}: ControlsReaderProps) => (
   <ComicViewer.Root
     className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl bg-slate-950 text-slate-100 shadow-2xl shadow-slate-950/30"
+    initialReadingDirection={readingDirection}
     pages={pages}
   >
     {/* The track is three viewports wide and turns pages by translating itself.

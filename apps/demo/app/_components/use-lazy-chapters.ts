@@ -3,9 +3,6 @@
 import type { PageResolveContext, ViewerPage } from "@publira/comic-viewer";
 import { useCallback, useState } from "react";
 
-/** How many pages one chapter of the sample document holds. */
-const CHAPTER_LENGTH = 7;
-
 /** How long the imaginary page-metadata endpoint takes to answer. */
 const PAGE_RESOLVE_DELAY_MS = 1200;
 
@@ -55,9 +52,12 @@ export interface LazyChapters {
  * count at a time, and answers for the metadata of a single page only once the
  * viewer asks for it.
  */
-export const useLazyChapters = (pages: readonly ViewerPage[]): LazyChapters => {
+export const useLazyChapters = (
+  pages: readonly ViewerPage[],
+  chapterLength: number
+): LazyChapters => {
   const [pageCount, setPageCount] = useState(() =>
-    Math.min(CHAPTER_LENGTH, pages.length)
+    Math.min(chapterLength, pages.length)
   );
 
   const [isLoadingChapter, setIsLoadingChapter] = useState(false);
@@ -91,14 +91,14 @@ export const useLazyChapters = (pages: readonly ViewerPage[]): LazyChapters => {
     setIsLoadingChapter(true);
     void (async () => {
       await wait(CHAPTER_LOAD_DELAY_MS);
-      setPageCount((count) => Math.min(pages.length, count + CHAPTER_LENGTH));
+      setPageCount((count) => Math.min(pages.length, count + chapterLength));
       setIsLoadingChapter(false);
     })();
-  }, [pageCount, pages.length]);
+  }, [chapterLength, pageCount, pages.length]);
 
   return {
-    chapterCount: Math.ceil(pages.length / CHAPTER_LENGTH),
-    loadedChapterCount: Math.ceil(pageCount / CHAPTER_LENGTH),
+    chapterCount: Math.ceil(pages.length / chapterLength),
+    loadedChapterCount: Math.ceil(pageCount / chapterLength),
     setFailsRequests,
     failsRequests,
     isLoadingChapter,

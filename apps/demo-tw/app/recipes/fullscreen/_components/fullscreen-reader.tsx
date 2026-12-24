@@ -1,7 +1,7 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage } from "@publira/comic-viewer";
+import type { ReadingDirection, ViewerPage } from "@publira/comic-viewer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import type { RefObject } from "react";
@@ -152,10 +152,14 @@ const getButtonLabel = (isFullscreen: boolean, isSupported: boolean | null) => {
 
 interface FullscreenReaderProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /** Renders the reader with a control that hands its container to the screen. */
-export const FullscreenReader = ({ pages }: FullscreenReaderProps) => {
+export const FullscreenReader = ({
+  pages,
+  readingDirection,
+}: FullscreenReaderProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const { failedAction, isFullscreen, isSupported, toggleFullscreen } =
@@ -171,6 +175,7 @@ export const FullscreenReader = ({ pages }: FullscreenReaderProps) => {
     >
       <ComicViewer.Root
         className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl bg-slate-950 text-slate-100 shadow-2xl shadow-slate-950/30"
+        initialReadingDirection={readingDirection}
         pages={pages}
       >
         {/* The track is three viewports wide and turns pages by translating itself.

@@ -1,4 +1,4 @@
-import { basicSamplePages } from "#components/sample-pages";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { LocalizedComicViewer } from "./_components/localized-comic-viewer";
@@ -76,7 +76,7 @@ export const Reader = ({ pages }) => {
 const LocalizationPage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
-      <LocalizedComicViewer pages={basicSamplePages} />
+      <PageSetReader list="readable" reader={LocalizedComicViewer} />
       <section className={styles.description}>
         <h2>Labels in the reader&rsquo;s language</h2>
         <p>

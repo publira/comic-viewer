@@ -1,22 +1,26 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage } from "@publira/comic-viewer";
+import type { ReadingDirection, ViewerPage } from "@publira/comic-viewer";
 
 import { useReadingProgress } from "#components/use-reading-progress";
 import { getViewerStyle } from "#components/viewer-layout";
 
 import styles from "../page.module.css";
 
-/** What the stored position is keyed by. A real one would be a slug or an ID. */
-const documentId = "basic-sample";
-
 interface ProgressComicViewerProps {
+  /** What the position is stored under, such as a slug or an ID. */
+  documentId: string;
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /** Renders a reader that opens on the page it was last left on. */
-export const ProgressComicViewer = ({ pages }: ProgressComicViewerProps) => {
+export const ProgressComicViewer = ({
+  documentId,
+  pages,
+  readingDirection,
+}: ProgressComicViewerProps) => {
   const { currentIndex, isRestored, resetProgress, saveIndex, storedIndex } =
     useReadingProgress(documentId, pages.length);
 
@@ -27,6 +31,7 @@ export const ProgressComicViewer = ({ pages }: ProgressComicViewerProps) => {
           <ComicViewer.Root
             className={styles.viewerContent}
             currentIndex={currentIndex}
+            initialReadingDirection={readingDirection}
             onIndexChange={saveIndex}
             pages={pages}
           >

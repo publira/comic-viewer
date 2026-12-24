@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { DemoNavigation } from "./_components/demo-navigation";
+import { PageSetProvider } from "./_components/page-set-context";
 
 import "./globals.css";
 
@@ -22,8 +23,10 @@ const RootLayout = ({
 }>) => (
   <html className="scheme-light-dark" lang="en">
     <body>
-      <DemoNavigation />
-      {children}
+      <PageSetProvider>
+        <DemoNavigation />
+        {children}
+      </PageSetProvider>
     </body>
   </html>
 );

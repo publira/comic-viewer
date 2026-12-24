@@ -1,10 +1,11 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { ViewerPage } from "@publira/comic-viewer";
+import type { ReadingDirection, ViewerPage } from "@publira/comic-viewer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import Link from "next/link";
 import type { PropsWithChildren } from "react";
+
+import { DemoLink } from "#components/demo-link";
 
 /**
  * A start or an end page carries the same `data-page-side` attribute as a page,
@@ -56,6 +57,7 @@ const PageNavigation = () => {
 
 interface SlotReaderProps {
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /**
@@ -65,9 +67,10 @@ interface SlotReaderProps {
  * Counting the spreads from the first start page pairs the two of them with
  * each other, and leaves the document paired as it was.
  */
-export const SlotReader = ({ pages }: SlotReaderProps) => (
+export const SlotReader = ({ pages, readingDirection }: SlotReaderProps) => (
   <ComicViewer.Root
     className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl bg-slate-950 text-slate-100 shadow-2xl shadow-slate-950/30"
+    initialReadingDirection={readingDirection}
     pages={pages}
     spreadStartIndex={-2}
   >
@@ -102,9 +105,9 @@ export const SlotReader = ({ pages }: SlotReaderProps) => (
       <SlotSheet>
         <h3 className="text-base font-semibold">Next chapter</h3>
         <p>Chapter 2 is ready to read.</p>
-        <Link className="font-semibold underline" href="/">
+        <DemoLink className="font-semibold underline" href="/">
           Back to the first chapter
-        </Link>
+        </DemoLink>
       </SlotSheet>
     </ComicViewer.EndPage>
 
@@ -115,9 +118,9 @@ export const SlotReader = ({ pages }: SlotReaderProps) => (
           Three side stories follow the same cast between the chapters of the
           main run.
         </p>
-        <Link className="font-semibold underline" href="/recipes/progress">
+        <DemoLink className="font-semibold underline" href="/recipes/progress">
           A longer chapter to scrub through
-        </Link>
+        </DemoLink>
       </SlotSheet>
     </ComicViewer.EndPage>
     {/* The track is three viewports wide and turns pages by translating itself.

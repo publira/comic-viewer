@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { DemoNavigation } from "./_components/demo-navigation";
+import { PageSetProvider } from "./_components/page-set-context";
 
 import "@publira/comic-viewer/default.css";
 import "./globals.css";
@@ -17,8 +18,10 @@ const RootLayout = ({
 }>) => (
   <html lang="en">
     <body>
-      <DemoNavigation />
-      {children}
+      <PageSetProvider>
+        <DemoNavigation />
+        {children}
+      </PageSetProvider>
     </body>
   </html>
 );

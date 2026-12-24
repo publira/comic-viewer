@@ -1,6 +1,8 @@
-import { ComicViewerDemo } from "#components/comic-viewer-demo";
-import { basicSamplePages } from "#components/sample-pages";
+import { LeftToRightComicViewer } from "#components/comic-viewer-demo";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
+
+import { LeftToRightNotes } from "./_components/left-to-right-notes";
 
 import styles from "./page.module.css";
 
@@ -17,15 +19,15 @@ export const Reader = ({ pages }) => (
 const LeftToRightPage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
-      <ComicViewerDemo initialReadingDirection="ltr" pages={basicSamplePages} />
+      <PageSetReader list="readable" reader={LeftToRightComicViewer} />
       <section className={styles.description}>
         <h2>Left-to-right reading</h2>
         <p>
-          The other demos keep the default <code>rtl</code> direction. With{" "}
-          <code>initialReadingDirection</code> set to <code>ltr</code>, a spread
-          starts on its left half, a page turn moves the reader to the right,
-          and the navigation buttons swap sides to match. The last page of this
-          sample has no page to face, and it keeps the half a spread starts on.
+          The viewer reads from right to left by default, the <code>rtl</code>{" "}
+          direction. With <code>initialReadingDirection</code> set to{" "}
+          <code>ltr</code>, a spread starts on its left half, a page turn moves
+          the reader to the right, and the navigation buttons swap sides to
+          match. <LeftToRightNotes />
         </p>
       </section>
       <SourceCodePanel code={sourceCode} />

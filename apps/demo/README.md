@@ -11,11 +11,24 @@ The demos are grouped by what each page teaches, and both applications expose th
 | Path | Holds |
 | --- | --- |
 | `/` | The entry point: placeholder-to-full-image loading. |
-| `/features/...` | Capabilities the library provides directly: `spreads`, `spread-page`, `slots`, `ltr`, `controls`, `zoom`. `sample-comic` shows them on [a short comic](#sample-comic), for judging lettering, page edges, and the gutter. |
+| `/features/...` | Capabilities the library provides directly: `spreads`, `spread-page`, `slots`, `ltr`, `controls`, `zoom`. |
 | `/recipes/...` | Integration patterns an application builds on top of the library: `fullscreen`, `progress`, `lazy`, `image-errors`, [`scrambled`](#scrambled-page-images), and `complete-reader`, which combines several of them. |
 | `/plugins/...` | Page-pipeline plugins: `decrypted`, `watermark`. |
 
-The flat paths these pages used to live at, such as `/spreads` or `/progress`, redirect to their grouped counterparts.
+The flat paths these pages used to live at, such as `/spreads` or `/progress`, redirect to their grouped counterparts. `/features/sample-comic` redirects to `/?pages=sample-comic`.
+
+## Page sets
+
+The **Page set** control in the header chooses the artwork the image examples show: the numbered pages, which are the default, or [the sample comic](#sample-comic). The choice is separate from the example, and is kept in the `pages` URL parameter, such as `/features/zoom?pages=sample-comic`. The navigation, the links in the text, and the link to the counterpart demo carry it along. A URL without the parameter, or with an unknown name, shows the numbered pages.
+
+An example whose pages belong to it, such as Text pages, disables the control and says why. Its `fixedPagesReason` in `app/_components/demo-routes.ts` is that explanation.
+
+Each set is an entry in `app/_components/page-sets.ts`, of which both demos hold a copy. To add another comic:
+
+1. Prepare its images in every form the examples load: readable, encrypted, in several widths, as shuffled tiles, and with one landscape page. `scripts/generate-sample-comic.ts` does so for the sample comic.
+2. Add an entry to `pageSets` with those page lists, its reading direction, the points to check in it, where its spreads start, the length of its chapters, and a `documentIdSuffix` of its own, which keeps its saved reading positions apart.
+
+No example has to change: `PageSetReader` hands the lists of the chosen set to the reader of the example.
 
 ## Reader width
 
@@ -23,13 +36,13 @@ The flat paths these pages used to live at, such as `/spreads` or `/progress`, r
 
 ## Sample comic
 
-`/features/sample-comic` shows "The Long String", a six-page comic drawn by `scripts/sample-comic.ts`. The script puts each page together from a few shapes and text, with no image or font file, and writes it as an SVG under `public/sample-comic/` of both demos:
+"The Long String" is a six-page comic for judging lettering, page edges, and the gutter, drawn by `scripts/sample-comic.ts`. `/?pages=sample-comic` lists what to look at in it. The script puts each page together from a few shapes and text, with no image or font file, and writes it as an SVG under `public/sample-comic/` of both demos. From those drawings it also makes the encrypted files, the atlases of shuffled tiles, the widths for `srcset`, and the placeholders that the other examples need to show the comic:
 
 ```bash
 pnpm --filter @publira/comic-viewer-demo generate-sample-comic
 ```
 
-Change the script rather than the SVG files, and run it again. A unit test fails while the two differ. Pages 3 and 4 are the halves of one drawing, so the artwork meets exactly at the gutter.
+Change the script rather than the SVG files, and run it again. A unit test fails while the two differ. The JPEG files are lettered with a font of the machine that runs the script, so running it elsewhere can change them without a change of the drawings. Pages 3 and 4 are the halves of one drawing, so the artwork meets exactly at the gutter.
 
 The story and the drawings were made for this repository, contain no third-party material, and are covered by its [license](../../LICENSE).
 
@@ -45,7 +58,7 @@ The story and the drawings were made for this repository, contain no third-party
 pnpm --filter @publira/comic-viewer-demo scramble-pages
 ```
 
-The pages and their seeds are listed in `app/_components/scrambled-pages.ts`, and the same seed always gives the same shuffle. Both demos hold a copy of that file and of `app/_components/scrambled-tiles.ts`, which the script reads from `apps/demo`, so change both copies and run the script again. For pages of your own, draw a random seed for each, and publish the atlas without the readable image. This demo is the exception: its readable pages are the samples `/basic-pages/` serves to the other demos.
+The pages and their seeds are listed in `app/_components/scrambled-pages.ts`, and the same seed always gives the same shuffle. Both demos hold a copy of that file and of `app/_components/scrambled-tiles.ts`, which the script reads from `apps/demo`, so change both copies and run the script again. For pages of your own, draw a random seed for each, and publish the atlas without the readable image. This demo is the exception: its readable pages are the samples the other demos show. The atlases of the sample comic come from [its own script](#sample-comic).
 
 A page need not divide evenly: the last column and row are cut short, and every tile still takes a whole cell of the atlas. A cell also carries 8 pixels of the artwork around its tile, because a browser blends neighbouring pixels while it scales an image, and would otherwise draw a line of an unrelated tile along each edge.
 

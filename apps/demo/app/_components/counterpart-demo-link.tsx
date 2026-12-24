@@ -3,6 +3,9 @@
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 
+import { usePageSet } from "./page-set-context";
+import { withPageSet } from "./page-sets";
+
 /** Where the Tailwind CSS demo is published. */
 const DEPLOYED_ORIGIN = "https://demo-tw.comic-viewer.publira.dev";
 
@@ -39,6 +42,7 @@ const getSnapshot = () => resolveCounterpartOrigin(window.location);
 /** Links to the current page as the Tailwind CSS demo styles it. */
 export const CounterpartDemoLink = () => {
   const pathname = usePathname();
+  const pageSet = usePageSet();
 
   const origin = useSyncExternalStore(
     subscribe,
@@ -47,7 +51,10 @@ export const CounterpartDemoLink = () => {
   );
 
   return (
-    <a className="demo-counterpart-link" href={`${origin}${pathname}`}>
+    <a
+      className="demo-counterpart-link"
+      href={withPageSet(`${origin}${pathname}`, pageSet)}
+    >
       Tailwind CSS demo
       <span aria-hidden="true">↗</span>
     </a>

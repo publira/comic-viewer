@@ -1,12 +1,13 @@
 "use client";
 
 import * as ComicViewer from "@publira/comic-viewer";
-import type { PageResolveContext, ViewerPage } from "@publira/comic-viewer";
+import type {
+  PageResolveContext,
+  ReadingDirection,
+  ViewerPage,
+} from "@publira/comic-viewer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
-
-/** How many pages one chapter of the sample document holds. */
-const CHAPTER_LENGTH = 7;
 
 /** How long the imaginary page-metadata endpoint takes to answer. */
 const PAGE_RESOLVE_DELAY_MS = 1200;
@@ -57,9 +58,12 @@ export interface LazyChapters {
  * count at a time, and answers for the metadata of a single page only once the
  * viewer asks for it.
  */
-export const useLazyChapters = (pages: readonly ViewerPage[]): LazyChapters => {
+export const useLazyChapters = (
+  pages: readonly ViewerPage[],
+  chapterLength: number
+): LazyChapters => {
   const [pageCount, setPageCount] = useState(() =>
-    Math.min(CHAPTER_LENGTH, pages.length)
+    Math.min(chapterLength, pages.length)
   );
 
   const [isLoadingChapter, setIsLoadingChapter] = useState(false);
@@ -93,14 +97,14 @@ export const useLazyChapters = (pages: readonly ViewerPage[]): LazyChapters => {
     setIsLoadingChapter(true);
     void (async () => {
       await wait(CHAPTER_LOAD_DELAY_MS);
-      setPageCount((count) => Math.min(pages.length, count + CHAPTER_LENGTH));
+      setPageCount((count) => Math.min(pages.length, count + chapterLength));
       setIsLoadingChapter(false);
     })();
-  }, [pageCount, pages.length]);
+  }, [chapterLength, pageCount, pages.length]);
 
   return {
-    chapterCount: Math.ceil(pages.length / CHAPTER_LENGTH),
-    loadedChapterCount: Math.ceil(pageCount / CHAPTER_LENGTH),
+    chapterCount: Math.ceil(pages.length / chapterLength),
+    loadedChapterCount: Math.ceil(pageCount / chapterLength),
     setFailsRequests,
     failsRequests,
     isLoadingChapter,
@@ -192,11 +196,18 @@ const renderPendingPage = (index: number) => <PendingPage index={index} />;
 const IMAGE_PRELOAD_SPREADS = 1;
 
 interface LazyReaderProps {
+  /** How many pages one chapter of the document holds. */
+  chapterLength: number;
   pages: readonly ViewerPage[];
+  readingDirection: ReadingDirection;
 }
 
 /** Renders a reader whose page metadata arrives as the reader reaches it. */
-export const LazyReader = ({ pages }: LazyReaderProps) => {
+export const LazyReader = ({
+  chapterLength,
+  pages,
+  readingDirection,
+}: LazyReaderProps) => {
   const [decodedImageCount, setDecodedImageCount] = useState(0);
 
   // The hook reads each decoded page without returning one of its own, so the
@@ -223,7 +234,7 @@ export const LazyReader = ({ pages }: LazyReaderProps) => {
     requestCount,
     resolvePage,
     setFailsRequests,
-  } = useLazyChapters(pages);
+  } = useLazyChapters(pages, chapterLength);
 
   return (
     <>
@@ -234,6 +245,7 @@ export const LazyReader = ({ pages }: LazyReaderProps) => {
         <ComicViewer.Root
           className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden rounded-xl bg-slate-950 text-slate-100 shadow-2xl shadow-slate-950/30"
           pageCount={pageCount}
+          initialReadingDirection={readingDirection}
           imagePreloadSpreads={IMAGE_PRELOAD_SPREADS}
           onEndReached={loadNextChapter}
           plugins={plugins}

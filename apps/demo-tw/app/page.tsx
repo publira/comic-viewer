@@ -1,8 +1,12 @@
-import Link from "next/link";
-
 import { readDemoSource } from "./_components/demo-source";
+import { PageSetDescription } from "./_components/page-set-description";
+import { PageSetPointsToCheck } from "./_components/page-set-points-to-check";
+import { PageSetReader } from "./_components/page-set-reader";
 import { Reader } from "./_components/reader";
-import { basicSamplePages } from "./_components/sample-pages";
+import {
+  KeyboardDirections,
+  PageTurnDirections,
+} from "./_components/reading-directions";
 import { SourceCodePanel } from "./_components/source-code-panel";
 
 const Home = async () => {
@@ -19,10 +23,7 @@ const Home = async () => {
             <div>
               <dt className="font-semibold">Turn the page</dt>
               <dd className="text-slate-600 dark:text-slate-300">
-                This comic reads from right to left. Click or tap the left edge
-                for the next page and the right edge to go back. On a
-                touchscreen, you can also drag the page to the right for the
-                next one.
+                <PageTurnDirections />
               </dd>
             </div>
             <div>
@@ -35,9 +36,9 @@ const Home = async () => {
             <div>
               <dt className="font-semibold">Use the keyboard</dt>
               <dd className="text-slate-600 dark:text-slate-300">
-                Press <kbd>Tab</kbd> until the reader is focused. The left arrow
-                key turns to the next page and the right arrow key goes back.{" "}
-                <kbd>Enter</kbd> or <kbd>Space</kbd> shows the controls.
+                Press <kbd>Tab</kbd> until the reader is focused.{" "}
+                <KeyboardDirections /> <kbd>Enter</kbd> or <kbd>Space</kbd>{" "}
+                shows the controls.
               </dd>
             </div>
           </dl>
@@ -47,7 +48,7 @@ const Home = async () => {
           aria-label="Comic reader"
           className="aspect-[4/5] min-h-96 w-full overflow-hidden rounded-xl max-md:-order-1 md:aspect-[8/5]"
         >
-          <Reader pages={basicSamplePages} />
+          <PageSetReader list="readable" reader={Reader} />
         </section>
         <section className="rounded-xl border border-slate-300 bg-white p-5 text-sm leading-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <h2 className="font-semibold">Basic image loading</h2>
@@ -67,13 +68,10 @@ const Home = async () => {
             and the file on any other page is the whole of what that page runs.
           </p>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
-            The pages here are numbered so that their order is easy to follow.
-            To judge lettering, page edges, and the gutter, open the{" "}
-            <Link className="underline" href="/features/sample-comic">
-              sample comic
-            </Link>
-            .
+            <PageSetDescription /> Choose another page set at the top of the
+            page, and every example that shows images follows it.
           </p>
+          <PageSetPointsToCheck className="mt-2 list-disc ps-5 text-slate-600 dark:text-slate-300" />
         </section>
         <SourceCodePanel name={source.path}>{source.code}</SourceCodePanel>
       </div>

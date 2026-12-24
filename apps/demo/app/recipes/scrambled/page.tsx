@@ -1,4 +1,4 @@
-import { scrambledSamplePages } from "#components/scrambled-pages";
+import { PageSetReader } from "#components/page-set-reader";
 import { SourceCodePanel } from "#components/source-code-panel";
 
 import { ScrambledComicViewer } from "./_components/scrambled-comic-viewer";
@@ -60,7 +60,7 @@ export const Reader = ({ pages }: { pages: ScrambledPage[] }) => (
 const ScrambledPage = () => (
   <main className={styles.main}>
     <div className={styles.container}>
-      <ScrambledComicViewer pages={scrambledSamplePages} />
+      <PageSetReader list="scrambled" reader={ScrambledComicViewer} />
       <section className={styles.description}>
         <h2>Scrambled page images</h2>
         <p>
