@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import sharp from "sharp";
+import type { Sharp } from "sharp";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -13,9 +14,14 @@ import {
   spreadPageSampleComicPages,
 } from "../app/_components/sample-comic-pages.ts";
 import { scrambledSampleComicPages } from "../app/_components/scrambled-pages.ts";
+import {
+  getTileGrid,
+  getTilePlacements,
+  TILE_OVERLAP,
+} from "../app/_components/scrambled-tiles.ts";
+import type { ScrambledPage } from "../app/_components/scrambled-tiles.ts";
 import { encryptionKey, INITIALIZATION_VECTOR_LENGTH } from "./encrypt-page.ts";
 import { drawSampleComic, drawSampleComicSpread } from "./sample-comic.ts";
-import { scrambleImage } from "./scramble-image.ts";
 
 const appsDirectory = path.resolve(import.meta.dirname, "../..");
 const applications = ["demo", "demo-tw"];
@@ -72,28 +78,48 @@ const decryptPage = (encryptedPage: Buffer): Buffer => {
   ]);
 };
 
+/** Puts the tiles of an atlas back in place, each without its overlap. */
+const restorePage = async (
+  image: Buffer,
+  page: ScrambledPage
+): Promise<Sharp> => {
+  const { height, width } = page;
+  const { atlasWidth } = getTileGrid(page);
+  const atlas = await sharp(image).raw().toBuffer();
+  const restored = Buffer.alloc(width * height * 3);
+
+  for (const tile of getTilePlacements(page)) {
+    for (let row = TILE_OVERLAP; row < tile.height - TILE_OVERLAP; row += 1) {
+      const start =
+        ((tile.atlasTop + row) * atlasWidth + tile.atlasLeft + TILE_OVERLAP) *
+        3;
+
+      atlas.copy(
+        restored,
+        ((tile.top + row) * width + tile.left + TILE_OVERLAP) * 3,
+        start,
+        start + (tile.width - TILE_OVERLAP * 2) * 3
+      );
+    }
+  }
+
+  return sharp(restored, { raw: { channels: 3, height, width } });
+};
+
 /** Shrinks an image until only its shapes and colours are left. */
-const readThumbnail = (image: Buffer) =>
-  sharp(image)
+const readThumbnail = (image: Sharp) =>
+  image
     .removeAlpha()
     .resize({ fit: "fill", height: 100, width: 80 })
     .raw()
     .toBuffer();
 
-/** The mean difference of the channels of two images, out of 255. */
-const compareThumbnails = async (first: Buffer, second: Buffer) => {
-  const [firstPixels, secondPixels] = await Promise.all([
-    readThumbnail(first),
-    readThumbnail(second),
-  ]);
-
-  const total = firstPixels.reduce(
-    (sum, value, index) => sum + Math.abs(value - secondPixels[index]),
+/** The mean difference of the channels of two thumbnails, out of 255. */
+const compareThumbnails = (first: Buffer, second: Buffer) =>
+  first.reduce(
+    (sum, value, index) => sum + Math.abs(value - second[index]),
     0
-  );
-
-  return total / firstPixels.length;
-};
+  ) / first.length;
 
 /**
  * The images are drawn with a font of the machine that made them, so they are
@@ -105,12 +131,9 @@ describe("the images made from the sample comic", () => {
   it.each(applications)("show the pages in %s", async (application) => {
     const differences = await Promise.all(
       drawSampleComic().map(async (drawing, index) => {
-        const page = await sharp(Buffer.from(drawing)).png().toBuffer();
         const scrambledPage = scrambledSampleComicPages[index];
-        const atlas = await scrambleImage(page, scrambledPage);
-        const expectedAtlas = await atlas.png().toBuffer();
 
-        const [encrypted, scrambled, ...renditions] = await Promise.all(
+        const [encrypted, atlas, ...renditions] = await Promise.all(
           [
             encryptedSampleComicPages[index].src,
             scrambledPage.src,
@@ -120,11 +143,20 @@ describe("the images made from the sample comic", () => {
           ].map((src) => readServed(application, src))
         );
 
-        return await Promise.all([
-          compareThumbnails(decryptPage(encrypted), page),
-          compareThumbnails(scrambled, expectedAtlas),
-          ...renditions.map((rendition) => compareThumbnails(rendition, page)),
-        ]);
+        const restoredPage = await restorePage(atlas, scrambledPage);
+
+        const [expected, ...thumbnails] = await Promise.all(
+          [
+            sharp(Buffer.from(drawing)),
+            sharp(decryptPage(encrypted)),
+            restoredPage,
+            ...renditions.map((rendition) => sharp(rendition)),
+          ].map(readThumbnail)
+        );
+
+        return thumbnails.map((thumbnail) =>
+          compareThumbnails(thumbnail, expected)
+        );
       })
     );
 
