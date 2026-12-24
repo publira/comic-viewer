@@ -1,6 +1,6 @@
-import { DemoLink } from "./_components/demo-link";
 import { readDemoSource } from "./_components/demo-source";
 import { PageSetDescription } from "./_components/page-set-description";
+import { PageSetPointsToCheck } from "./_components/page-set-points-to-check";
 import { PageSetReader } from "./_components/page-set-reader";
 import { Reader } from "./_components/reader";
 import {
@@ -69,13 +69,9 @@ const Home = async () => {
           </p>
           <p className="mt-2 text-slate-600 dark:text-slate-300">
             <PageSetDescription /> Choose another page set at the top of the
-            page, and every example that shows images follows it. For what to
-            look for in the comic, open the{" "}
-            <DemoLink className="underline" href="/features/sample-comic">
-              sample comic
-            </DemoLink>
-            .
+            page, and every example that shows images follows it.
           </p>
+          <PageSetPointsToCheck className="mt-2 list-disc ps-5 text-slate-600 dark:text-slate-300" />
         </section>
         <SourceCodePanel name={source.path}>{source.code}</SourceCodePanel>
       </div>

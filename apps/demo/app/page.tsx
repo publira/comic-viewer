@@ -1,6 +1,6 @@
 import { ComicViewerDemo } from "./_components/comic-viewer-demo";
-import { DemoLink } from "./_components/demo-link";
 import { PageSetDescription } from "./_components/page-set-description";
+import { PageSetPointsToCheck } from "./_components/page-set-points-to-check";
 import { PageSetReader } from "./_components/page-set-reader";
 import {
   KeyboardDirections,
@@ -59,10 +59,9 @@ const Home = () => (
         </p>
         <p>
           <PageSetDescription /> Choose another page set at the top of the page,
-          and every example that shows images follows it. For what to look for
-          in the comic, open the{" "}
-          <DemoLink href="/features/sample-comic">sample comic</DemoLink>.
+          and every example that shows images follows it.
         </p>
+        <PageSetPointsToCheck />
       </section>
       <SourceCodePanel code={sourceCode} />
     </div>

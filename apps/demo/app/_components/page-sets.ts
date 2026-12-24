@@ -55,6 +55,8 @@ export interface PageSet {
   label: string;
   /** What the pages are good for, in a sentence or two. */
   description: string;
+  /** What to look at in the artwork, for a set drawn to check a reader by. */
+  pointsToCheck: readonly string[];
   pages: PageLists;
   readingDirection: ReadingDirection;
   /** Where the example with a cover starts to pair its pages. */
@@ -80,6 +82,7 @@ export const defaultPageSet: PageSet = {
     spreadPage: spreadPageSamplePages,
     srcset: srcsetSamplePages,
   },
+  pointsToCheck: [],
   readingDirection: "rtl",
   spreadStartIndex: 1,
 };
@@ -103,6 +106,11 @@ export const pageSets: readonly PageSet[] = [
       spreadPage: spreadPageSampleComicPages,
       srcset: srcsetSampleComicPages,
     },
+    pointsToCheck: [
+      "Lettering: the dialogue should stay readable, and page 5 ends in a word set smaller and smaller. The drawings use a font of your device, so the shapes vary a little between devices.",
+      "Page edges: the ink border on pages 2 and 5 runs along the very edge of the page, so a clipped edge loses its line. Page 2 also has lettering close to both sides.",
+      "Gutter: pages 3 and 4 are one drawing cut in half. The kite string, the horizon, the moon, and the mast of the boat should cross the middle without a gap or a step.",
+    ],
     readingDirection: "ltr",
     // Counting from page 2 would tear the drawing on pages 3 and 4 apart.
     spreadStartIndex: 2,

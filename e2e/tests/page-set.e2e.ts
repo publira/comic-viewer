@@ -330,35 +330,60 @@ test("fetches the comic only once it is chosen, and as tiles where tiles are sho
   ).toEqual([]);
 });
 
-for (const { choice, path, reason, status } of [
-  {
-    choice: comic,
-    path: "/features/text-pages",
-    reason: /shows no images/u,
-    status: firstComicSpread,
-  },
-  {
-    choice: numbered,
-    path: "/features/sample-comic",
-    reason: /always shows the comic/u,
-    status: firstNumberedSpread,
-  },
-]) {
-  test(`explains on ${path} that the choice does not apply, and restores it afterwards`, async ({
-    page,
-  }) => {
-    await openReader(page, choice === comic ? `${path}${comicQuery}` : path);
-    await expect(getSelect(page)).toBeDisabled();
-    await expect(getSelect(page)).toHaveValue(choice);
-    await expect(getSelect(page)).toHaveAccessibleDescription(reason);
+test("explains on Text pages that the choice does not apply, and restores it afterwards", async ({
+  page,
+}) => {
+  await openReader(page, `/features/text-pages${comicQuery}`);
+  await expect(getSelect(page)).toBeDisabled();
+  await expect(getSelect(page)).toHaveValue(comic);
+  await expect(getSelect(page)).toHaveAccessibleDescription(/shows no images/u);
 
-    await page.getByRole("link", { name: "Basic" }).click();
-    await expect(getSelect(page)).toBeEnabled();
-    await expectSelected(page, choice);
-    await expectStatus(page, status);
-    await expectSpreadLoaded(page, 2);
-  });
-}
+  await page.getByRole("link", { name: "Basic" }).click();
+  await expect(getSelect(page)).toBeEnabled();
+  await expectSelected(page, comic);
+  await expectStatus(page, firstComicSpread);
+  await expectSpreadLoaded(page, 2);
+});
+
+test("lists what to look at in the comic while it is shown", async ({
+  page,
+}) => {
+  const points = page.getByRole("list", { name: "What to look at" });
+
+  await openReader(page, "/");
+  await expect(points).toHaveCount(0);
+
+  await getSelect(page).selectOption(comic);
+  await expect(points.getByRole("listitem")).toHaveCount(3);
+});
+
+test("redirects the page the comic used to have", async ({ page }) => {
+  await openReader(page, "/features/sample-comic");
+  await expect(page).toHaveURL(/\/\?pages=sample-comic$/u);
+  await expectSelected(page, comic);
+  await expectStatus(page, firstComicSpread);
+});
+
+test("joins the two halves of the drawing at the gutter", async ({ page }) => {
+  await openReader(page, `/${comicQuery}`);
+  await turnToNextScreen(page, secondComicSpread);
+  await expectSpreadLoaded(page, 2);
+
+  const canvases = getCurrentCanvases(page);
+  await expect(canvases.first()).toHaveAccessibleName("Page 3");
+  await expect(canvases.last()).toHaveAccessibleName("Page 4");
+
+  const leftBox = await canvases.first().boundingBox();
+  const rightBox = await canvases.last().boundingBox();
+
+  if (leftBox === null || rightBox === null) {
+    throw new Error("The spread was not laid out.");
+  }
+
+  expect(leftBox.x + leftBox.width).toBeCloseTo(rightBox.x, 0);
+  expect(leftBox.y).toBeCloseTo(rightBox.y, 0);
+  expect(leftBox.height).toBeCloseTo(rightBox.height, 0);
+});
 
 test("reads the comic from left to right", async ({ page }) => {
   await openReader(page, `/${comicQuery}`);
@@ -435,12 +460,7 @@ test("loads the comic in chapters that keep its joined pages together", async ({
   await expectSpreadLoaded(page, 2);
 });
 
-for (const path of [
-  "/",
-  "/features/text-pages",
-  "/features/sample-comic",
-  scrambledDemo,
-]) {
+for (const path of ["/", "/features/text-pages", scrambledDemo]) {
   test(`fits the page set on a phone on ${path}`, async ({ page }) => {
     await openPhoneReader(page, `${path}${comicQuery}`);
 

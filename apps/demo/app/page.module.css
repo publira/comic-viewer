@@ -62,8 +62,15 @@
   line-height: 1.5;
 }
 
-.description p + p {
+.description p + p,
+.description ul {
   margin-top: 0.75rem;
+}
+
+.description ul {
+  padding-inline-start: 1.25rem;
+  color: var(--demo-description-foreground);
+  line-height: 1.5;
 }
 
 .pagePanel {
