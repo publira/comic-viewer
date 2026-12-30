@@ -240,8 +240,8 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
       sugar-high:
-        specifier: 2.9.0
-        version: 2.9.0
+        specifier: 2.9.1
+        version: 2.9.1
     devDependencies:
       '@types/node':
         specifier: 26.6.12
@@ -283,8 +283,8 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
       sugar-high:
-        specifier: 2.9.0
-        version: 2.9.0
+        specifier: 2.9.1
+        version: 2.9.1
     devDependencies:
       '@tailwindcss/turbopack':
         specifier: 4.3.5
@@ -320,8 +320,8 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
       sugar-high:
-        specifier: 2.9.0
-        version: 2.9.0
+        specifier: 2.9.1
+        version: 2.9.1
     devDependencies:
       '@publira/design-tokens':
         specifier: 1.1.0
@@ -3780,8 +3780,8 @@ packages:
       babel-plugin-macros:
         optional: true
 
-  sugar-high@2.9.0:
-    resolution: {integrity: sha512-Irxc/QbNPuLoAuv1wzwKx0wEsCm8o2f5PknefM0cOlu0iW9HQbh/wJ/+x7i9/ByR22jlxILvqDzx/IVKp6Zspg==}
+  sugar-high@2.9.1:
+    resolution: {integrity: sha512-x38wGmPheIxfPT6Yg4ZQnUUxH13rcN8NEX5FsxTuxQaaNKO7aAKwcfOwgTHpnfazFwYdDH0ujWYuuhNmBJdv5w==}
 
   supports-color@7.2.0:
     resolution: {integrity: sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw==}
@@ -4918,7 +4918,7 @@ snapshots:
   '@sugar-high/react@2.6.0(react@19.3.1)':
     dependencies:
       react: 19.3.1
-      sugar-high: 2.9.0
+      sugar-high: 2.9.1
 
   '@swc/helpers@0.5.24': {}
 
@@ -7205,7 +7205,7 @@ snapshots:
       client-only: 0.0.1
       react: 19.3.1
 
-  sugar-high@2.9.0: {}
+  sugar-high@2.9.1: {}
 
   supports-color@7.2.0:
     dependencies:
