@@ -82,8 +82,8 @@ describe(useViewportGestures, () => {
   it("ignores the arrow keys pressed outside the viewport", () => {
     renderViewport({ initialIndex: 1, initialReadingDirection: "ltr" });
 
-    expect(fireEvent.keyDown(window, { key: "ArrowRight" })).toBeTruthy();
-    expect(fireEvent.keyDown(document.body, { key: "ArrowLeft" })).toBeTruthy();
+    expect(fireEvent.keyDown(window, { key: "ArrowRight" })).toBe(true);
+    expect(fireEvent.keyDown(document.body, { key: "ArrowLeft" })).toBe(true);
     expect(screen.getByTestId("current-index")).toHaveTextContent("1");
   });
 
@@ -121,7 +121,7 @@ describe(useViewportGestures, () => {
       initialReadingDirection: "ltr",
     });
 
-    expect(fireEvent.keyDown(window, { key: "ArrowRight" })).toBeFalsy();
+    expect(fireEvent.keyDown(window, { key: "ArrowRight" })).toBe(false);
     expect(screen.getByTestId("current-index")).toHaveTextContent("2");
 
     // The viewport handles its own key once, without the global listener.
@@ -145,12 +145,12 @@ describe(useViewportGestures, () => {
 
     const { navigation } = getControlElements(container);
 
-    expect(pressViewportKey("ArrowLeft")).toBeTruthy();
-    expect(fireEvent.keyDown(window, { key: "ArrowLeft" })).toBeTruthy();
+    expect(pressViewportKey("ArrowLeft")).toBe(true);
+    expect(fireEvent.keyDown(window, { key: "ArrowLeft" })).toBe(true);
     expect(screen.getByTestId("current-index")).toHaveTextContent("0");
 
     // The controls stay reachable from the keyboard.
-    expect(pressViewportKey("Enter")).toBeFalsy();
+    expect(pressViewportKey("Enter")).toBe(false);
     expect(navigation).toHaveAttribute("aria-hidden", "false");
   });
 
@@ -181,7 +181,7 @@ describe(useViewportGestures, () => {
       withinCurrentPageSet().getByTestId("notes"),
       withinCurrentPageSet().getByRole("button", { name: "Open menu" }),
     ]) {
-      expect(fireEvent.keyDown(control, { key: "ArrowRight" })).toBeTruthy();
+      expect(fireEvent.keyDown(control, { key: "ArrowRight" })).toBe(true);
       expect(screen.getByTestId("current-index")).toHaveTextContent("1");
     }
   });
@@ -202,7 +202,7 @@ describe(useViewportGestures, () => {
 
     viewport.focus();
 
-    expect(fireEvent.keyDown(viewport, { key: "ArrowRight" })).toBeFalsy();
+    expect(fireEvent.keyDown(viewport, { key: "ArrowRight" })).toBe(false);
     expect(screen.getByTestId("current-index")).toHaveTextContent("2");
   });
 
@@ -555,10 +555,10 @@ describe(useViewportGestures, () => {
 
     viewport.focus();
 
-    expect(fireEvent.keyDown(viewport, { key: "Enter" })).toBeFalsy();
+    expect(fireEvent.keyDown(viewport, { key: "Enter" })).toBe(false);
     expect(navigation).toHaveAttribute("aria-hidden", "false");
 
-    expect(fireEvent.keyDown(viewport, { key: " " })).toBeFalsy();
+    expect(fireEvent.keyDown(viewport, { key: " " })).toBe(false);
     expect(navigation).toHaveAttribute("aria-hidden", "true");
   });
 

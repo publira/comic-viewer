@@ -148,7 +148,7 @@ describe(scrambleImage, () => {
         }
       }
 
-      expect(restored.equals(expected)).toBeTruthy();
+      expect(restored.equals(expected)).toBe(true);
     }
   );
 

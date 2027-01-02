@@ -145,13 +145,13 @@ describe(useViewMode, () => {
       MockResizeObserver.trigger(600);
     });
 
-    expect(result.current).toBeFalsy();
+    expect(result.current).toBe(false);
 
     act(() => {
       MockResizeObserver.trigger(1024);
     });
 
-    expect(result.current).toBeTruthy();
+    expect(result.current).toBe(true);
   });
 
   it("shows a controlled double-page mode as single pages while a spread does not fit", () => {
