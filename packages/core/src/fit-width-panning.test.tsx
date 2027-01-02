@@ -130,28 +130,26 @@ describe(`${useViewportZoom.name} on a page fitted to the width`, () => {
   it("pans with the wheel until the page ends", () => {
     const { pageSet, viewport } = renderFitWidth(200);
 
-    expect(fireEvent.wheel(viewport, { deltaY: 30 })).toBeFalsy();
+    expect(fireEvent.wheel(viewport, { deltaY: 30 })).toBe(false);
     expect(pageSet).toHaveStyle("--pcv-pan-y: -30px");
 
-    expect(fireEvent.wheel(viewport, { deltaY: 30 })).toBeFalsy();
+    expect(fireEvent.wheel(viewport, { deltaY: 30 })).toBe(false);
     expect(pageSet).toHaveStyle("--pcv-pan-y: -50px");
 
-    expect(fireEvent.wheel(viewport, { deltaY: 30 })).toBeTruthy();
+    expect(fireEvent.wheel(viewport, { deltaY: 30 })).toBe(true);
   });
 
   it("leaves a pinch on a trackpad to the browser", () => {
     const { viewport } = renderFitWidth(200);
 
-    expect(
-      fireEvent.wheel(viewport, { ctrlKey: true, deltaY: 30 })
-    ).toBeTruthy();
+    expect(fireEvent.wheel(viewport, { ctrlKey: true, deltaY: 30 })).toBe(true);
   });
 
   it("leaves vertical gestures to the document while the page fits", () => {
     const { pageSet, viewport } = renderFitWidth(80);
 
     expect(viewport).not.toHaveAttribute("data-pannable");
-    expect(fireEvent.wheel(viewport, { deltaY: 30 })).toBeTruthy();
+    expect(fireEvent.wheel(viewport, { deltaY: 30 })).toBe(true);
 
     swipe(viewport, 50, 20);
 

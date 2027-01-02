@@ -19,16 +19,16 @@ describe(isSpreadPage, () => {
   it("reports the pages declared as a spread", () => {
     const pages = createPages(4, 2);
 
-    expect(isSpreadPage(2, pages)).toBeTruthy();
-    expect(isSpreadPage(1, pages)).toBeFalsy();
+    expect(isSpreadPage(2, pages)).toBe(true);
+    expect(isSpreadPage(1, pages)).toBe(false);
   });
 
   it("reports no spread for an unresolved page or a slot index", () => {
     const pages: (ViewerPage | undefined)[] = [undefined, ...createPages(1, 0)];
 
-    expect(isSpreadPage(0, pages)).toBeFalsy();
-    expect(isSpreadPage(-1, pages)).toBeFalsy();
-    expect(isSpreadPage(9, pages)).toBeFalsy();
+    expect(isSpreadPage(0, pages)).toBe(false);
+    expect(isSpreadPage(-1, pages)).toBe(false);
+    expect(isSpreadPage(9, pages)).toBe(false);
   });
 });
 
@@ -82,17 +82,17 @@ describe(startsPageSet, () => {
   it("marks every other page from the one the spreads are counted from", () => {
     const pages = createPages(4);
 
-    expect(startsPageSet(1, 1, pages)).toBeTruthy();
-    expect(startsPageSet(2, 1, pages)).toBeFalsy();
-    expect(startsPageSet(3, 1, pages)).toBeTruthy();
+    expect(startsPageSet(1, 1, pages)).toBe(true);
+    expect(startsPageSet(2, 1, pages)).toBe(false);
+    expect(startsPageSet(3, 1, pages)).toBe(true);
   });
 
   it("marks a spread page and the page left unpaired before it", () => {
     const pages = createPages(6, 3);
 
-    expect(startsPageSet(2, 0, pages)).toBeTruthy();
-    expect(startsPageSet(3, 0, pages)).toBeTruthy();
-    expect(startsPageSet(4, 0, pages)).toBeTruthy();
-    expect(startsPageSet(5, 0, pages)).toBeFalsy();
+    expect(startsPageSet(2, 0, pages)).toBe(true);
+    expect(startsPageSet(3, 0, pages)).toBe(true);
+    expect(startsPageSet(4, 0, pages)).toBe(true);
+    expect(startsPageSet(5, 0, pages)).toBe(false);
   });
 });

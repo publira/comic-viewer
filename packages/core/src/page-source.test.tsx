@@ -273,7 +273,7 @@ describe("lazy page metadata", () => {
       result.current.goTo(10);
     });
 
-    expect(signals[0].aborted).toBeTruthy();
+    expect(signals[0].aborted).toBe(true);
   });
 
   it("reports a failed resolution once and leaves the page unresolved", async () => {
